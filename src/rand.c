@@ -1,6 +1,7 @@
 #include <libcc/math.h>
 #include <libcc/time.h>
 #include <libcc/rand.h>
+#include <libcc/cores.h>
 
 #include <errno.h>
 #include <fcntl.h>

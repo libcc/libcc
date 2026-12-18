@@ -33,14 +33,15 @@ _CC_API_PUBLIC(uintptr_t) _cc_load_object(const tchar_t *sofile) {
 
 /**/
 _CC_API_PUBLIC(uintptr_t) _cc_load_function(uintptr_t handle, const char_t *name) {
-    if (handle != NULL) {
+    if (handle != 0) {
         uintptr_t symbol = (uintptr_t)GetProcAddress((HMODULE)handle, name);
         if (symbol == 0) {
-            _cc_logger_error("Failed dlsym(%s): %s", name, (tchar_t *)dlerror());
+            int32_t e = _cc_last_errno();
+            _cc_logger_error("Failed dlsym:%s,%d: %s", name, e, _cc_last_error(e));
         }
         return symbol;
     }
-    return NULL;
+    return 0;
 }
 
 /**/

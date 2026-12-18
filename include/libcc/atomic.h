@@ -40,34 +40,6 @@ extern "C" {
     typedef volatile long long int _cc_atomic64_t;
 #endif/*__CC_STDC_VERSION__ >= 2011*/
 
-_CC_FORCE_INLINE_ int32_t _cc_atomic32_load(_cc_atomic32_t *a) {
-#if __CC_STDC_VERSION__ >= 2011
-    return (int32_t)atomic_load(a);
-#elif defined(__CC_GNUC__)
-    return __atomic_load_n(a, __ATOMIC_SEQ_CST);
-#else
-    int32_t value;
-    do {
-        value = (int32_t)*a;
-    } while (!_cc_atomic32_cas(a, value, value));
-    return value;
-#endif/*__CC_STDC_VERSION__ >= 2011*/
-}
-
-_CC_FORCE_INLINE_ int64_t _cc_atomic64_load(_cc_atomic64_t *a) {
-#if __CC_STDC_VERSION__ >= 2011
-    return (int64_t)atomic_load(a);
-#elif defined(__CC_GNUC__)
-    return __atomic_load_n(a, __ATOMIC_SEQ_CST);
-#else
-    int64_t value;
-    do {
-        value = (int64_t)*a;
-    } while (!_cc_atomic64_cas(a, value, value));
-    return value;
-#endif/*__CC_STDC_VERSION__ >= 2011*/
-}
-
 _CC_FORCE_INLINE_ int32_t _cc_atomic32_add(_cc_atomic32_t *a, int32_t v) {
 #if __CC_STDC_VERSION__ >= 2011
     return atomic_fetch_add(a, v);
@@ -252,6 +224,33 @@ _CC_FORCE_INLINE_ bool_t _cc_atomic64_cas(_cc_atomic64_t *a, int64_t v1, int64_t
 #endif/*__CC_STDC_VERSION__ >= 2011*/
 }
 
+_CC_FORCE_INLINE_ int32_t _cc_atomic32_load(_cc_atomic32_t *a) {
+#if __CC_STDC_VERSION__ >= 2011
+    return (int32_t)atomic_load(a);
+#elif defined(__CC_GNUC__)
+    return __atomic_load_n(a, __ATOMIC_SEQ_CST);
+#else
+    int32_t value;
+    do {
+        value = (int32_t)*a;
+    } while (!_cc_atomic32_cas(a, value, value));
+    return value;
+#endif /*__CC_STDC_VERSION__ >= 2011*/
+}
+
+_CC_FORCE_INLINE_ int64_t _cc_atomic64_load(_cc_atomic64_t *a) {
+#if __CC_STDC_VERSION__ >= 2011
+    return (int64_t)atomic_load(a);
+#elif defined(__CC_GNUC__)
+    return __atomic_load_n(a, __ATOMIC_SEQ_CST);
+#else
+    int64_t value;
+    do {
+        value = (int64_t)*a;
+    } while (!_cc_atomic64_cas(a, value, value));
+    return value;
+#endif /*__CC_STDC_VERSION__ >= 2011*/
+}
 /*/////////////////////////////////////////////////////////////////////////*/
 #define _cc_atomic32_inc(a) _cc_atomic32_add(a, 1)
 #define _cc_atomic32_dec(a) _cc_atomic32_sub(a, 1)

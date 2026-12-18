@@ -205,9 +205,9 @@ _CC_API_PUBLIC(bool_t) Android_JNI_SetupThread(void) {
 }
 
 // Destructor called for each thread where mThreadKey is not NULL
-_CC_API_PRIVATE(void) Android_JNI_ThreadDestroyed(pvoid_t value) {
+_CC_API_PRIVATE(void) Android_JNI_ThreadDestroyed(pvoid_t arg) {
     // The thread is being destroyed, detach it from the Java VM and set the mThreadKey value to NULL as required
-    JNIEnv *env = (JNIEnv *)value;
+    JNIEnv *env = (JNIEnv *)arg;
     if (env) {
         (*mJavaVM)->DetachCurrentThread(mJavaVM);
         Android_JNI_SetEnv(NULL);

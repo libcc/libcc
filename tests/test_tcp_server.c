@@ -22,6 +22,7 @@ void _do_accept(_cc_async_event_t *async, _cc_event_t *e) {
 
     event = _cc_alloc_event(async2, _CC_EVENT_TIMEOUT_ | _CC_EVENT_READABLE_);
     if (event == NULL) {
+		printf("%d accept alloc event fail.\n", (int)(e->ident & 0xFFFF));
         _cc_close_socket(fd);
         return ;
     }
@@ -45,7 +46,6 @@ void _do_accept(_cc_async_event_t *async, _cc_event_t *e) {
 
 static bool_t _do_event_handler(_cc_async_event_t *async, _cc_event_t *e, const uint32_t which) {
     if (which & _CC_EVENT_ACCEPT_) {
-		printf("%d accept.\n", (int)(e->ident & 0xFFFF));
         _do_accept(async,e);
         return true;
     }
@@ -66,7 +66,7 @@ static bool_t _do_event_handler(_cc_async_event_t *async, _cc_event_t *e, const 
             return false;
         }
         buf[off] = 0;
-        printf("%d: %.*s\n",(int)(e->ident & 0xFFFF), off, buf);
+        printf("%.*s\n",off, buf);
 
         _cc_send(e->fd, buf, off);
     }
@@ -103,6 +103,7 @@ void test_event_tcp_listen() {
         assert(false);
         return ;
     }
+    printf("listen: %d\n",port);
 }
 
 int main() {

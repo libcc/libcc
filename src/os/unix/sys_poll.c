@@ -23,6 +23,7 @@ _CC_API_PRIVATE(bool_t) _poll_event_attach(_cc_async_event_t *async, _cc_event_t
     fset = async->priv;
     
     if (async->ident != _event_async_ident(e->ident)) {
+        _cc_logger_error("Async event ident mismatch: async->ident=%d, event->ident=%d", async->ident, _event_async_ident(e->ident));
         return false;
     }
 

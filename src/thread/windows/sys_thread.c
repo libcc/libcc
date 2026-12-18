@@ -122,7 +122,7 @@ _CC_API_HIDDEN(void) _cc_setup_sys_thread(const tchar_t* name) {
         return;
     }
 
-    pSetThreadDescription = (pfnSetThreadDescription)_cc_load_function(_cc_load_windows_kernel32(), "SetThreadDescription");
+    pSetThreadDescription = (pfnSetThreadDescription)_cc_load_function((uintptr_t)_cc_load_windows_kernel32(), "SetThreadDescription");
     if (pSetThreadDescription) {
     #ifndef _CC_UNICODE_
         wchar_t w_name[512];
