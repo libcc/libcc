@@ -1,5 +1,5 @@
-#ifndef _C_CC_CONFIG_OS_H_INCLUDED_
-#define _C_CC_CONFIG_OS_H_INCLUDED_
+#ifndef _C_CC_CONFIG_PLATFORM_H_INCLUDED_
+#define _C_CC_CONFIG_PLATFORM_H_INCLUDED_
 
 /**/
 #if defined(_AIX) || defined(__AIX) || defined(__AIX__) || defined(__aix) || defined(__aix__)
