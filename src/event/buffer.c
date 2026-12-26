@@ -132,15 +132,8 @@ _CC_API_PUBLIC(int32_t) _cc_io_buffer_flush(_cc_event_t *e, _cc_io_buffer_t *io)
         memmove(io->w.bytes, io->w.bytes + off, io->w.off);
         _CC_SET_BIT(_CC_EVENT_WRITABLE_, e->flags);
     } else if (off < 0) {
-        int er = _cc_last_errno();
-        if (er == _CC_EAGAIN_ || er == _CC_EINTR_ || er == _CC_EWOULDBLOCK_) {
-            /* transient, keep buffer and mark writable */
-            _CC_SET_BIT(_CC_EVENT_WRITABLE_, e->flags);
-            off = 0;
-        } else {
-            /* fatal error: drop buffer to avoid memory leak and clear flag */
-            _CC_UNSET_BIT(_CC_EVENT_WRITABLE_, e->flags);
-        }
+        /* fatal error: drop buffer to avoid memory leak and clear flag */
+        _CC_UNSET_BIT(_CC_EVENT_WRITABLE_, e->flags);
     }
 #ifdef _CC_DEBUG_
     if (0 < off) {

@@ -311,7 +311,7 @@ void finder(const tchar_t* source_path, const tchar_t* save_path) {
         } else {
             ext = _tcsrchr(spath, '.');
             if (ext && _tcsicmp(".jsc", ext) == 0) {
-                _cc_mkdir(spath);
+                _cc_mkdir(spath,false);
                 *(ext + 3) = 0;
                 _xxtea_decrypt_file(fpath, spath);
             }

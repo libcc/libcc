@@ -185,12 +185,12 @@ bool_t _WS_unpack(_cc_event_t *e) {
                 case WS_OP_PING:
                 case WS_OP_PONG:
                     if (channel->header.payload > (int64_t)io->r.limit) {
-                        printf("big data fail. operation 0x%x", channel->header.operation);
+                        printf("big data fail. operation 0x%x\n", channel->header.operation);
                         return false;
                     }
                     break;
                 case WS_OP_CONTINUATION:
-                    printf("WS_OP_CONTINUATION operation 0x%x", channel->header.operation);
+                    printf("WS_OP_CONTINUATION operation 0x%x\n", channel->header.operation);
                     break;
                 case WS_OP_TEXT:
                 case WS_OP_BINARY:
@@ -198,7 +198,7 @@ bool_t _WS_unpack(_cc_event_t *e) {
                 case WS_OP_XML:
 #if _WS_SUPPORT_BIG_DATA_
                     if (channel->header.payload > (int64_t)io->r.limit) {
-                        printf("%ld, big data. operation 0x%x", channel->header.payload, channel->header.operation);
+                        printf("%ld, big data. operation 0x%x\n", channel->header.payload, channel->header.operation);
                         channel->buf = _cc_realloc(channel->buf, channel->header.payload);
                     }
 #endif
@@ -207,7 +207,7 @@ bool_t _WS_unpack(_cc_event_t *e) {
                     return false;
                 default:
                     /* not handled or failed */
-                    printf("Unhandled ext operation 0x%x", channel->header.operation);
+                    printf("Unhandled ext operation 0x%x\n", channel->header.operation);
                     return false;
             }
         }
@@ -343,7 +343,7 @@ _CC_API_PRIVATE(bool_t) _ws_handler(_cc_async_event_t *async, _cc_event_t *e, co
 
         fd = async->accept(async, e, (_cc_sockaddr_t*)&remote_addr, &remote_addr_len);
         if (fd == _CC_INVALID_SOCKET_) {
-            printf("accept fail %s.", _cc_last_error(_cc_last_errno()));
+            printf("accept fail %s.\n", _cc_last_error(_cc_last_errno()));
             return true;
         }
 
@@ -369,7 +369,7 @@ _CC_API_PRIVATE(bool_t) _ws_handler(_cc_async_event_t *async, _cc_event_t *e, co
         event->data = (uintptr_t)channel;
 
         if (async_event->attach(async_event, event) == false) {
-            printf("thread %ld add socket (%d) event fial.", (intptr_t)_cc_get_thread_id(NULL), (int)fd);
+            printf("thread %ld add socket (%d) event fial.\n", (intptr_t)_cc_get_thread_id(NULL), (int)fd);
             _cc_free_event(async_event, event);
             _WS_free(channel);
             return true;
@@ -401,14 +401,14 @@ _CC_API_PRIVATE(bool_t) _ws_handler(_cc_async_event_t *async, _cc_event_t *e, co
             return true;
         }
 #endif
-        printf("TCP timeout %d", e->fd);
+        printf("TCP timeout %d\n", e->fd);
         if (_WS_heartbeat(e, WS_OP_PONG)) {
             return true;
         }
 
         return false;
     } else if (which & _CC_EVENT_CLOSED_) {
-        printf("%d disconnect to client.", e->fd);
+        printf("%d disconnect to client.\n", e->fd);
         if (e->data) {
             _WS_free(channel);
             e->data = 0;

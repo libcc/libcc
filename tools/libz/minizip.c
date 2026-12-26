@@ -240,7 +240,7 @@ int MiniUnzip(const char *zipFile, const char *savePath, const char *pass) {
         return 0;
     }
 
-    _cc_mkdir(savePath);
+    _cc_mkdir(savePath,false);
     _tcsncpy(path, savePath, _CC_MAX_PATH_);
     path[_CC_MAX_PATH_ - 1] = 0;
     
@@ -271,7 +271,7 @@ int MiniUnzip(const char *zipFile, const char *savePath, const char *pass) {
         _sntprintf(path, _cc_countof(path),_T("%s/%s"), savePath, file);
         
         if ((*fileWithoutPath) == '\0') {
-            _cc_mkdir(path);
+            _cc_mkdir(path,false);
         } else {
             FILE *wfp = _tfopen(path, _T("wb"));
             if (wfp == NULL) {

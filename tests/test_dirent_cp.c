@@ -143,7 +143,7 @@ int _tmain (int argc, tchar_t * const argv[]) {
         filesCount++;
     } else {
         size_t fcount = 0;
-        _cc_mkdir(argv[2]);
+        _cc_mkdir(argv[2],true);
 
         fcount = OpenDeepDirectory(argv[1], argv[2]);
 

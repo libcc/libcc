@@ -96,7 +96,7 @@ _CC_API_PUBLIC(int32_t) _cc_ws_header(byte_t *header, byte_t operation, int64_t 
         header[3] = (byte_t)(length & 0xFF);
         offset = 4;
     } else {
-        header[1] = (byte_t)(0x7E | m);
+        header[1] = (byte_t)(0x7F | m);
         header[2] = (byte_t)(length >> 56);
         header[3] = (byte_t)(length >> 48);
         header[4] = (byte_t)(length >> 40);

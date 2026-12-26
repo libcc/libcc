@@ -235,7 +235,7 @@ _CC_API_PUBLIC(bool_t) _cc_install_dumper(_cc_dumper_callback_t callback) {
     }
 
     _tcscat(_minidump_module_path + x - 1, _T("\\BugReport"));
-    _cc_mkdir(_minidump_module_path);
+    _cc_mkdir(_minidump_module_path,true);
 
     _call_minidump_writedump = (MINIDUMPWRITEDUMP)GetProcAddress(_dbghelp_handle, "MiniDumpWriteDump");
     if (_call_minidump_writedump == NULL) {

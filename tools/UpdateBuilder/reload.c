@@ -60,7 +60,7 @@ static void open_deep_irectory(const _cc_sds_t source_directory, _cc_sql_t *sql,
             sql_delegator.bind(result, i++, (source_file + _cc_sds_length(source_directory)), -1, _CC_SQL_TYPE_STRING_);
             sql_delegator.step(sql, result);
         } else {
-            _cc_mkdir(update_file);
+            _cc_mkdir(update_file,false);
             open_deep_irectory(source_file, sql, result);
         }
     }

@@ -55,7 +55,6 @@ extern "C" {
 #define _CC_TIMEOUT_NEAR_MASK_                  (_CC_TIMEOUT_NEAR_ - 1)
 #define _CC_TIMEOUT_LEVEL_MASK_                 (_CC_TIMEOUT_LEVEL_ - 1)
 
-typedef struct _cc_io_buffer _cc_io_buffer_t;
 typedef struct _cc_event _cc_event_t;
 typedef struct _cc_async_event_priv _cc_async_event_priv_t;
 typedef struct _cc_async_event _cc_async_event_t;
@@ -81,7 +80,7 @@ typedef struct _cc_io_data {
  * allocation, reallocation and simple read/flush helpers implemented in
  * `src/event/buffer.c`.
  */
-struct _cc_io_buffer {
+typedef struct _cc_io_buffer {
     _cc_io_data_t r;
     _cc_io_data_t w;
     _cc_mutex_t *lock_of_writable;
@@ -90,7 +89,7 @@ struct _cc_io_buffer {
     uint64_t read_bytes;
     uint64_t write_bytes;
 #endif
-};
+} _cc_io_buffer_t;
 
 /*
  * _cc_event

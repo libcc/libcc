@@ -47,7 +47,7 @@ bool_t scanFile(const tchar_t *directory, _cc_sql_result_t *result) {
         if (d->d_name[0]=='.') {
             continue;
         }
-        _cc_fpath(sourceFile, _cc_countof(sourceFile), "%s/%s", directory, d->d_name);
+        _sntprintf(sourceFile, _cc_countof(sourceFile), "%s/%s", directory, d->d_name);
         _tstat( sourceFile, &stat_buf);
 
         if (S_ISDIR(stat_buf.st_mode) == 0) {

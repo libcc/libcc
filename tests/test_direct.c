@@ -63,9 +63,6 @@ int main(int argc, char* const argv[]) {
     _cc_get_executable_path(path,_CC_MAX_PATH_);
     _tprintf(_T("ExecutablePath: %s\n"), path);
 
-    _cc_fpath(path,_CC_MAX_PATH_,"../");
-    _tprintf(_T("fpath: %s\n"), path);
-
     for (i = 0; i < _cc_countof(folders);i++) {
         _cc_get_folder(folders[i].folder, path, _CC_MAX_PATH_);
         _tprintf(_T("%s: %s\n"), folders[i].folder_title, path);

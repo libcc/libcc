@@ -23,12 +23,7 @@ _CC_API_PUBLIC(size_t) _cc_get_cwd(tchar_t *cwd, size_t length) {
 #endif /* !__CC_WINDOWS__ */
 
 /**/
-_CC_API_PUBLIC(bool_t) _cc_mkdir(const tchar_t *path) {
-    return _cc_mkdir_path(path, false);
-}
-
-/**/
-_CC_API_PUBLIC(bool_t) _cc_mkdir_path(const tchar_t *path, bool_t is_path) {
+_CC_API_PUBLIC(bool_t) _cc_mkdir(const tchar_t *path, bool_t is_path) {
     int32_t i = 0;
     const tchar_t *p = NULL;
     tchar_t wd[_CC_2K_BUFFER_SIZE_ + 1];
@@ -134,11 +129,24 @@ PATH_FAIL:
     return fmt_length;
 }
 
-_CC_API_PUBLIC(void) _cc_replace_slashes(tchar_t* path) {
+_CC_API_PUBLIC(void) _cc_path_slashes(tchar_t* path) {
     tchar_t *p = path;
     while (*p != 0) {
         if (_CC_IS_SLASH(*p)) {
             *p = _CC_SLASH_C_;
         }
+        p++;
     }
+}
+
+_CC_API_PUBLIC(void) _cc_realpath(const tchar_t* ptr, tchar_t *path, size_t size) {
+#ifdef __CC_WINDOWS__
+    if (_tfullpath(path, ptr, size) == NULL)
+#else
+    if (realpath(ptr, path) == NULL)
+#endif
+    {
+        _tcsncpy(path, ptr, size);
+    }
+    path[size - 1] = 0;
 }

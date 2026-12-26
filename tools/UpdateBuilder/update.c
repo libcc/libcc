@@ -272,7 +272,7 @@ int builder_update(void) {
         }
         
         _tcscat(updateDirectory + updateDirectoryLen - 1, path);
-        _cc_mkdir(updateDirectory);
+        _cc_mkdir(updateDirectory,false);
 
         if (!isCompressFile(name, strlen(name))) {
             resultSize = 0;
