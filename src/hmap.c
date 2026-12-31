@@ -119,7 +119,7 @@ _CC_API_PRIVATE(int) _hmap_rehash(_cc_hmap_t *ctx, float32_t factor) {
     _cc_hmap_cell_t *cells = (_cc_hmap_cell_t *)_cc_calloc(limit, sizeof(_cc_hmap_cell_t));
 
     _cc_list_cleanup(&list);
-
+    ctx->count = 0;
     /* Rehash the cells */
     _cc_list_for(it, &ctx->list) {
         /**/
@@ -156,7 +156,14 @@ _CC_API_PRIVATE(int) _hmap_rehash(_cc_hmap_t *ctx, float32_t factor) {
 _CC_API_PUBLIC(bool_t) _cc_alloc_hmap(_cc_hmap_t *ctx, uint32_t capacity,
     _cc_hmap_keyword_equals_func_t equals_func, _cc_hmap_keyword_hash_func_t hash_func) {
     _cc_assert(ctx != NULL);
-    ctx->limit = (int32_t)_cc_aligned_alloc_opt(capacity, INITIAL_SIZE);
+    _cc_assert(equals_func != NULL);
+    _cc_assert(hash_func != NULL);
+    _cc_assert(capacity > 0);
+    if (capacity == 0) {
+        ctx->limit = INITIAL_SIZE;
+    } else {
+        ctx->limit = (int32_t)_cc_aligned_alloc_opt(capacity, INITIAL_SIZE);
+    }
 
     ctx->cells = (_cc_hmap_cell_t *)_cc_malloc(ctx->limit * sizeof(_cc_hmap_cell_t));
     memset(ctx->cells, 0, sizeof(_cc_hmap_cell_t) * ctx->limit);
@@ -178,21 +185,26 @@ _CC_API_PUBLIC(bool_t) _cc_hmap_push(_cc_hmap_t *ctx, const uintptr_t keyword, c
     uint32_t index;
     intptr_t hash = ctx->hash_func(keyword);
     int flag = _hmap_hash(ctx, &index, keyword, hash);
-    int times = 2;
+    int times = 0;
+
     if (MAP_USEING == flag) {
         return false;
     }
 
     while (flag == MAP_FULL && times++ < 10) {
-
         if (_hmap_rehash(ctx, 0.72f) == MAP_FULL) {
             continue;
         }
-
         flag = _hmap_hash(ctx, &index, keyword, hash);
         if (flag == MAP_USEING) {
             return false;
+        } else if (flag == MAP_OK) {
+            break;
         }
+    }
+
+    if (flag == MAP_FULL) {
+        return false;
     }
 
     /* Set the data */
