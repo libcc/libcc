@@ -11,8 +11,9 @@ _CC_API_PUBLIC(_cc_io_buffer_t*) _cc_alloc_io_buffer(int32_t limit) {
     io->w.limit = limit;
     io->w.off = 0;
     io->w.bytes = (byte_t*)_cc_calloc(limit,sizeof(byte_t));
-    
+#ifdef _CC_USE_OPENSSL_
     io->ssl = NULL;
+#endif
     io->lock_of_writable = _cc_alloc_mutex();
 
 #ifdef _CC_DEBUG_

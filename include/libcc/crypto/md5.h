@@ -1,7 +1,7 @@
 #ifndef _C_CC_MD5_H_INCLUDED_
 #define _C_CC_MD5_H_INCLUDED_
 
-#include "hash.h"
+#include "../cores.h"
 
 /* Set up for C function definitions, even when using C++ */
 #ifdef __cplusplus
@@ -9,8 +9,6 @@ extern "C" {
 #endif
 
 #define _CC_MD5_DIGEST_LENGTH_ 16
-
-_CC_API_PUBLIC(void) _cc_md5_hash_init(_cc_hasher_t *ctx);
 
 /**/
 typedef struct _cc_md5 {

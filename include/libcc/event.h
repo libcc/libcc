@@ -84,7 +84,11 @@ typedef struct _cc_io_buffer {
     _cc_io_data_t r;
     _cc_io_data_t w;
     _cc_mutex_t *lock_of_writable;
+
+#ifdef _CC_USE_OPENSSL_
     _cc_SSL_t *ssl;
+#endif
+
 #ifdef _CC_DEBUG_
     uint64_t read_bytes;
     uint64_t write_bytes;

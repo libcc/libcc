@@ -1,16 +1,10 @@
 #include <libcc/crypto/sha.h>
 #include <libcc/string.h>
 #include <libcc/alloc.h>
-
 #ifdef _CC_USE_OPENSSL_
-#include "openssl/openssl_sha256.c"
+#include <openssl/evp.h>
+#include <openssl/err.h>
 #else
-struct _cc_sha256 {
-    uint32_t total[2]; /*!< number of bytes processed  */
-    uint32_t state[8]; /*!< intermediate digest state  */
-    byte_t buffer[64]; /*!< data block being processed */
-};
-#if !defined(_CC_SHA256_ALT_)
 /*
  * 32-bit integer manipulation macros (big endian)
  */
@@ -32,52 +26,6 @@ struct _cc_sha256 {
     } while (0)
 #endif
 
-/*
- * SHA-256 context setup
- */
-_CC_API_PRIVATE(void) __sha256_init(_cc_hasher_t *sha) {
-    struct _cc_sha256 *ctx = (struct _cc_sha256 *)sha->handle;
-    sha->method = _CC_SHA256_;
-    ctx->total[0] = 0;
-    ctx->total[1] = 0;
-
-    /* SHA-256 */
-    ctx->state[0] = 0x6A09E667;
-    ctx->state[1] = 0xBB67AE85;
-    ctx->state[2] = 0x3C6EF372;
-    ctx->state[3] = 0xA54FF53A;
-    ctx->state[4] = 0x510E527F;
-    ctx->state[5] = 0x9B05688C;
-    ctx->state[6] = 0x1F83D9AB;
-    ctx->state[7] = 0x5BE0CD19;
-}
-/*
- * SHA-256 context setup
- */
-_CC_API_PRIVATE(void) __sha224_init(_cc_hasher_t *sha) {
-    struct _cc_sha256 *ctx = (struct _cc_sha256 *)sha->handle;
-    sha->method = _CC_SHA224_;
-    ctx->total[0] = 0;
-    ctx->total[1] = 0;
-
-    /* SHA-224 */
-    ctx->state[0] = 0xC1059ED8;
-    ctx->state[1] = 0x367CD507;
-    ctx->state[2] = 0x3070DD17;
-    ctx->state[3] = 0xF70E5939;
-    ctx->state[4] = 0xFFC00B31;
-    ctx->state[5] = 0x68581511;
-    ctx->state[6] = 0x64F98FA7;
-    ctx->state[7] = 0xBEFA4FA4;
-}
-
-_CC_API_PRIVATE(void) __free_sha256(_cc_hasher_t *sha) {
-    if (sha->handle) {
-        _cc_free((struct _cc_sha256 *)sha->handle);
-    }
-}
-
-#if !defined(_CC_SHA256_PROCESS_ALT)
 static const uint32_t K[] = {
     0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1, 0x923F82A4, 0xAB1C5ED5,
     0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3, 0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174,
@@ -103,13 +51,12 @@ static const uint32_t K[] = {
 
 #define R(t) (W[t] = S1(W[t - 2]) + W[t - 7] + S0(W[t - 15]) + W[t - 16])
 
-#define P(a, b, c, d, e, f, g, h, x, K)                                                                                \
-    do {                                                                                                               \
-        temp1 = h + S3(e) + F1(e, f, g) + K + x;                                                                       \
-        temp2 = S2(a) + F0(a, b, c);                                                                                   \
-        d += temp1;                                                                                                    \
-        h = temp1 + temp2;                                                                                             \
-    } while (0)
+#define P(a, b, c, d, e, f, g, h, x, K) do {                                                                       \
+    temp1 = h + S3(e) + F1(e, f, g) + K + x;                                                                       \
+    temp2 = S2(a) + F0(a, b, c);                                                                                   \
+    d += temp1;                                                                                                    \
+    h = temp1 + temp2;                                                                                             \
+} while (0)
 
 _CC_API_PRIVATE(void) __sha256_process(struct _cc_sha256 *ctx, const byte_t *data) {
     uint32_t temp1, temp2, W[64];
@@ -172,13 +119,48 @@ _CC_API_PRIVATE(void) __sha256_process(struct _cc_sha256 *ctx, const byte_t *dat
         ctx->state[i] += A[i];
     }
 }
-#endif /* !CC_SHA256_PROCESS_ALT */
+#endif /*# _CC_USE_OPENSSL_*/
 
+/*
+ * SHA-256/244 context setup
+ */
+_CC_API_PUBLIC(void) _cc_sha256_init(_cc_sha256_t *ctx, bool_t is224) {
+#ifndef _CC_USE_OPENSSL_
+    ctx->total[0] = 0;
+    ctx->total[1] = 0;
+    ctx->is224 = (byte_t)is224;
+
+    if (is224) {
+        /* SHA-224 */
+        ctx->state[0] = 0xC1059ED8;
+        ctx->state[1] = 0x367CD507;
+        ctx->state[2] = 0x3070DD17;
+        ctx->state[3] = 0xF70E5939;
+        ctx->state[4] = 0xFFC00B31;
+        ctx->state[5] = 0x68581511;
+        ctx->state[6] = 0x64F98FA7;
+        ctx->state[7] = 0xBEFA4FA4;
+    } else {
+       /* SHA-256 */
+        ctx->state[0] = 0x6A09E667;
+        ctx->state[1] = 0xBB67AE85;
+        ctx->state[2] = 0x3C6EF372;
+        ctx->state[3] = 0xA54FF53A;
+        ctx->state[4] = 0x510E527F;
+        ctx->state[5] = 0x9B05688C;
+        ctx->state[6] = 0x1F83D9AB;
+        ctx->state[7] = 0x5BE0CD19;     
+    }
+#else
+    ctx->handle = (uintptr_t)EVP_MD_CTX_new();
+    EVP_DigestInit_ex((EVP_MD_CTX *)ctx->handle, is224 ? EVP_sha224() : EVP_sha256(), NULL);
+#endif
+}
 /*
  * SHA-256 process buffer
  */
-_CC_API_PRIVATE(void) __sha256_update(_cc_hasher_t *sha, const byte_t *input, size_t length) {
-    struct _cc_sha256 *ctx = (struct _cc_sha256 *)sha->handle;
+_CC_API_PUBLIC(void) _cc_sha256_update(_cc_sha256_t *ctx, const byte_t *input, size_t length) {
+#ifndef _CC_USE_OPENSSL_
     size_t fill;
     uint32_t left;
 
@@ -213,17 +195,19 @@ _CC_API_PRIVATE(void) __sha256_update(_cc_hasher_t *sha, const byte_t *input, si
     if (length > 0) {
         memcpy((void *)(ctx->buffer + left), input, length);
     }
+#else
+    _cc_assert(ctx->handle != 0);
+    if (ctx->handle) {
+        EVP_DigestUpdate((EVP_MD_CTX *)ctx->handle, input, length);
+    }
+#endif
 }
-
-static const byte_t sha256_padding[64] = {0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                          0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                          0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 /*
  * SHA-256 final digest
  */
-_CC_API_PRIVATE(void) __sha256_final(_cc_hasher_t *sha, byte_t *digest, int32_t *digest_length) {
-    struct _cc_sha256 *ctx = (struct _cc_sha256 *)sha->handle;
+_CC_API_PUBLIC(void) _cc_sha256_final(_cc_sha256_t *ctx, byte_t *digest, int32_t *length) {
+#ifndef _CC_USE_OPENSSL_
     uint32_t last, padn;
     uint32_t high, low;
     byte_t msglen[8];
@@ -237,8 +221,8 @@ _CC_API_PRIVATE(void) __sha256_final(_cc_hasher_t *sha, byte_t *digest, int32_t 
     last = ctx->total[0] & 0x3F;
     padn = (last < 56) ? (56 - last) : (120 - last);
 
-    __sha256_update(sha, sha256_padding, padn);
-    __sha256_update(sha, msglen, 8);
+    _cc_sha256_update(ctx, sha_padding, padn);
+    _cc_sha256_update(ctx, msglen, 8);
 
     PUT_UINT32_BE(ctx->state[0], digest, 0);
     PUT_UINT32_BE(ctx->state[1], digest, 4);
@@ -248,54 +232,35 @@ _CC_API_PRIVATE(void) __sha256_final(_cc_hasher_t *sha, byte_t *digest, int32_t 
     PUT_UINT32_BE(ctx->state[5], digest, 20);
     PUT_UINT32_BE(ctx->state[6], digest, 24);
 
-    if (sha->method == _CC_SHA256_) {
+    if (ctx->is224 == 0) {
         PUT_UINT32_BE(ctx->state[7], digest, 28);
     }
     
-    if (digest_length) {
-        *digest_length = sha->method == _CC_SHA256_ ? _CC_SHA256_DIGEST_LENGTH_ : _CC_SHA224_DIGEST_LENGTH_;
+    if (length) {
+        *length = ctx->is224 ? _CC_SHA224_DIGEST_LENGTH_ : _CC_SHA256_DIGEST_LENGTH_;
     }
-}
-#endif /* !_cc_SHA256_ALT */
-
-_CC_API_PUBLIC(void) _cc_sha224_init(_cc_hasher_t *sha) {
-    sha->handle = (uintptr_t)_cc_malloc(sizeof(struct _cc_sha256));
-    sha->reset = __sha224_init;
-    sha->update = __sha256_update;
-    sha->final = __sha256_final;
-    sha->free = __free_sha256;
-
-    __sha224_init(sha);
+#else
+    _cc_assert(ctx->handle != 0);
+    if (ctx->handle) {
+        EVP_DigestFinal_ex((EVP_MD_CTX *)ctx->handle, digest, (unsigned int *)length);
+        EVP_MD_CTX_free((EVP_MD_CTX *)ctx->handle);
+        ctx->handle = 0;
+    }
+#endif
 }
 
-_CC_API_PUBLIC(void) _cc_sha256_init(_cc_hasher_t *sha) {
-    sha->handle = (uintptr_t)_cc_malloc(sizeof(struct _cc_sha256));
-    sha->reset = __sha256_init;
-    sha->update = __sha256_update;
-    sha->final = __sha256_final;
-    sha->free = __free_sha256;
-
-    __sha256_init(sha);
-}
-
-#endif /* _CC_USE_OPENSSL_ */
 /*
  * output = SHA-256( input buffer )
  */
 _CC_API_PUBLIC(void) _cc_sha256(const byte_t *input, size_t length, tchar_t *output, bool_t is224) {
-    _cc_hasher_t c;
     byte_t results[_CC_SHA256_DIGEST_LENGTH_];
     int32_t digest_length = _CC_SHA256_DIGEST_LENGTH_;
 
-    if (is224)  {
-        _cc_sha224_init(&c);
-    } else {
-        _cc_sha256_init(&c);
-    }
+    _cc_sha256_t c;
+    _cc_sha256_init(&c, is224);
 
-    c.update(&c, input, length);
-    c.final(&c, results, &digest_length);
-    c.free(&c);
+    _cc_sha256_update(&c, input, length);
+    _cc_sha256_final(&c, results, &digest_length);
 
     _cc_bytes2hex(results, digest_length, output, digest_length * 2);
 }
@@ -307,31 +272,26 @@ _CC_API_PUBLIC(bool_t) _cc_sha256_fp(FILE *fp, tchar_t *output, bool_t is224) {
     byte_t results[_CC_SHA256_DIGEST_LENGTH_];
     byte_t buf[1024 * 16];
     size_t i;
-    long seek_cur = 0;
-    _cc_hasher_t c;
+    long cur = 0;
+    _cc_sha256_t c;
     int32_t digest_length = _CC_SHA256_DIGEST_LENGTH_;
 
     if (fp == NULL) {
         return false;
     }
 
-    if (is224)  {
-        _cc_sha224_init(&c);
-    } else {
-        _cc_sha256_init(&c);
-    }
+    _cc_sha256_init(&c, is224);
 
-    seek_cur = ftell(fp);
+    cur = ftell(fp);
     fseek(fp, 0, SEEK_SET);
 
     while ((i = fread(buf, sizeof(byte_t), _cc_countof(buf), fp))) {
-        c.update(&c, buf, i);
+        _cc_sha256_update(&c, buf, i);
     }
 
-    c.final(&c, results, &digest_length);
-    c.free(&c);
+    _cc_sha256_final(&c, results, &digest_length);
 
-    fseek(fp, seek_cur, SEEK_SET);
+    fseek(fp, cur, SEEK_SET);
     _cc_bytes2hex(results, digest_length, output, digest_length * 2);
 
     return true;

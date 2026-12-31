@@ -1,18 +1,15 @@
 #include <libcc/crypto/sha.h>
 #include <libcc/string.h>
 #include <libcc/alloc.h>
-
-#ifdef _CC_USE_OPENSS_
-#include "openssl/openssl_sha.c"
+#ifdef _CC_USE_OPENSSL_
+#include <openssl/evp.h>
+#include <openssl/err.h>
 #else
-
-struct _cc_sha1 {
-    uint32_t total[2]; /*!< number of bytes processed  */
-    uint32_t state[5]; /*!< intermediate digest state  */
-    byte_t buffer[64]; /*!< data block being processed */
-};
-
-#if !defined(_CC_SHA1_ALT_)
+const byte_t sha_padding[128] = {
+    0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 /*
  * 32-bit integer manipulation macros (big endian)
  */
@@ -34,30 +31,6 @@ struct _cc_sha1 {
     } while(0)
 #endif
 
-/*
- * SHA-1 context setup
- */
-_CC_API_PRIVATE(void) __sha1_init(_cc_hasher_t *sha) {
-   struct _cc_sha1 *ctx = (struct _cc_sha1 *)sha->handle;
-    sha->method = _CC_SHA1_;
-    ctx->total[0] = 0;
-    ctx->total[1] = 0;
-
-    ctx->state[0] = 0x67452301;
-    ctx->state[1] = 0xEFCDAB89;
-    ctx->state[2] = 0x98BADCFE;
-    ctx->state[3] = 0x10325476;
-    ctx->state[4] = 0xC3D2E1F0;
-}
-
-/*
- * SHA-1 context free
- */
-_CC_API_PRIVATE(void) __free_sha1(_cc_hasher_t *ctx) {
-    _cc_free((struct _cc_sha1 *)ctx->handle);
-}
-
-#if !defined(_CC_SHA1_PROCESS_ALT)
 _CC_API_PRIVATE(void) __sha1_process(struct _cc_sha1 *ctx, const byte_t data[64]) {
     uint32_t temp, W[16], A, B, C, D, E;
 
@@ -209,13 +182,32 @@ _CC_API_PRIVATE(void) __sha1_process(struct _cc_sha1 *ctx, const byte_t data[64]
     ctx->state[3] += D;
     ctx->state[4] += E;
 }
-#endif /* !CC_SHA1_PROCESS_ALT */
+#endif /*# _CC_USE_OPENSSL_*/
+
+/*
+ * SHA-1 context setup
+ */
+_CC_API_PUBLIC(void) _cc_sha1_init(_cc_sha1_t *ctx) {
+#ifndef _CC_USE_OPENSSL_
+    ctx->total[0] = 0;
+    ctx->total[1] = 0;
+
+    ctx->state[0] = 0x67452301;
+    ctx->state[1] = 0xEFCDAB89;
+    ctx->state[2] = 0x98BADCFE;
+    ctx->state[3] = 0x10325476;
+    ctx->state[4] = 0xC3D2E1F0;
+#else
+    ctx->handle = (uintptr_t)EVP_MD_CTX_new();
+    EVP_DigestInit_ex((EVP_MD_CTX *)ctx->handle, EVP_sha1(), NULL);
+#endif
+}
 
 /*
  * SHA-1 process buffer
  */
-_CC_API_PRIVATE(void) __sha1_update(_cc_hasher_t *sha, const byte_t *input, size_t length) {
-    struct _cc_sha1 *ctx = (struct _cc_sha1 *)sha->handle;
+_CC_API_PUBLIC(void) _cc_sha1_update(_cc_sha1_t *ctx, const byte_t *input, size_t length) {
+#ifndef _CC_USE_OPENSSL_
     size_t fill;
     uint32_t left;
 
@@ -250,17 +242,19 @@ _CC_API_PRIVATE(void) __sha1_update(_cc_hasher_t *sha, const byte_t *input, size
     if (length > 0) {
         memcpy((void *)(ctx->buffer + left), input, length);
     }
+#else
+    _cc_assert(ctx->handle != 0);
+    if (ctx->handle) {
+        EVP_DigestUpdate((EVP_MD_CTX *)ctx->handle, input, length);
+    }
+#endif
 }
-
-static const byte_t sha1_padding[64] = {0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                        0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                        0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 /*
  * SHA-1 final digest
  */
-_CC_API_PRIVATE(void) __sha1_final(_cc_hasher_t *sha, byte_t *digest, int32_t *digest_length) {
-    struct _cc_sha1 *ctx = (struct _cc_sha1 *)sha->handle;
+_CC_API_PUBLIC(void) _cc_sha1_final(_cc_sha1_t *ctx, byte_t *digest, int32_t *length) {
+#ifndef _CC_USE_OPENSSL_
     uint32_t last, padn;
     uint32_t high, low;
     byte_t msglen[8];
@@ -274,8 +268,8 @@ _CC_API_PRIVATE(void) __sha1_final(_cc_hasher_t *sha, byte_t *digest, int32_t *d
     last = ctx->total[0] & 0x3F;
     padn = (last < 56) ? (56 - last) : (120 - last);
 
-    __sha1_update(sha, sha1_padding, padn);
-    __sha1_update(sha, msglen, 8);
+    _cc_sha1_update(ctx, sha_padding, padn);
+    _cc_sha1_update(ctx, msglen, 8);
 
     PUT_UINT32_BE(ctx->state[0], digest, 0);
     PUT_UINT32_BE(ctx->state[1], digest, 4);
@@ -283,23 +277,18 @@ _CC_API_PRIVATE(void) __sha1_final(_cc_hasher_t *sha, byte_t *digest, int32_t *d
     PUT_UINT32_BE(ctx->state[3], digest, 12);
     PUT_UINT32_BE(ctx->state[4], digest, 16);
 
-    if (digest_length) {
-        *digest_length = _CC_SHA1_DIGEST_LENGTH_;
+    if (length) {
+        *length = _CC_SHA1_DIGEST_LENGTH_;
     }
+#else
+    _cc_assert(ctx->handle != 0);
+    if (ctx->handle) {
+        EVP_DigestFinal_ex((EVP_MD_CTX *)ctx->handle, digest, (unsigned int *)length);
+        EVP_MD_CTX_free((EVP_MD_CTX *)ctx->handle);
+        ctx->handle = 0;
+    }
+#endif
 }
-#endif /* !CC_SHA1_ALT */
-
-_CC_API_PUBLIC(void) _cc_sha1_init(_cc_hasher_t *sha) {
-    sha->handle = (uintptr_t)_cc_malloc(sizeof(struct _cc_sha1));
-    sha->reset = __sha1_init;
-    sha->update = __sha1_update;
-    sha->final = __sha1_final;
-    sha->free = __free_sha1;
-
-    __sha1_init(sha);
-}
-
-#endif /* _CC_USE_OPENSS_ */
 
 /*
     Digests a file.
@@ -308,8 +297,8 @@ _CC_API_PUBLIC(bool_t) _cc_sha1_fp(FILE *fp, tchar_t *output) {
     byte_t results[_CC_SHA1_DIGEST_LENGTH_];
     byte_t buf[1024 * 16];
     size_t i;
-    long seek_cur = 0;
-    _cc_hasher_t c;
+    long cur = 0;
+    _cc_sha1_t c;
 
     if (fp == NULL) {
         return false;
@@ -317,17 +306,16 @@ _CC_API_PUBLIC(bool_t) _cc_sha1_fp(FILE *fp, tchar_t *output) {
 
     _cc_sha1_init(&c);
 
-    seek_cur = ftell(fp);
+    cur = ftell(fp);
     fseek(fp, 0, SEEK_SET);
 
     while ((i = fread(buf, sizeof(byte_t), _cc_countof(buf), fp))) {
-        c.update(&c, buf, i);
+        _cc_sha1_update(&c, buf, i);
     }
 
-    c.final(&c, results, NULL);
-    c.free(&c);
+    _cc_sha1_final(&c, results, NULL);
 
-    fseek(fp, seek_cur, SEEK_SET);
+    fseek(fp, cur, SEEK_SET);
 
     _cc_bytes2hex(results, _CC_SHA1_DIGEST_LENGTH_, output, _CC_SHA1_DIGEST_LENGTH_ * 2);
 
@@ -351,14 +339,12 @@ _CC_API_PUBLIC(bool_t) _cc_sha1_from_file(const tchar_t *file, tchar_t *output) 
  * output = SHA-1( input buffer )
  */
 _CC_API_PUBLIC(void) _cc_sha1(const byte_t *input, size_t length, tchar_t *output) {
-    _cc_hasher_t c;
     byte_t results[_CC_SHA1_DIGEST_LENGTH_];
-
+    _cc_sha1_t c;
     _cc_sha1_init(&c);
 
-    c.update(&c, input, length);
-    c.final(&c, results, NULL);
-    c.free(&c);
+    _cc_sha1_update(&c, input, length);
+    _cc_sha1_final(&c, results, NULL);
 
     _cc_bytes2hex(results, _CC_SHA1_DIGEST_LENGTH_, output, _CC_SHA1_DIGEST_LENGTH_ * 2);
 }

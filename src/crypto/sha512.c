@@ -3,18 +3,9 @@
 #include <libcc/alloc.h>
 
 #ifdef _CC_USE_OPENSSL_
-#include "openssl/openssl_sha512.c"
+#include <openssl/evp.h>
+#include <openssl/err.h>
 #else
-/**
- * @brief          SHA-256 context structure
- */
-struct _cc_sha512 {
-    uint64_t total[2];  /*!< number of bytes processed  */
-    uint64_t state[8];  /*!< intermediate digest state  */
-    byte_t buffer[128]; /*!< data block being processed */
-};
-
-#if !defined(_CC_SHA512_ALT_)
 
 #if defined(__CC_MSVC__) || defined(__WATCOMC__)
 #define UL64(x) x##ui64
@@ -46,55 +37,6 @@ struct _cc_sha512 {
         (b)[(i) + 7] = (byte_t)((n));                                                                                  \
     } while(0)
 #endif /* PUT_UINT64_BE */
-
-/*
- * SHA-512 context setup
- */
-_CC_API_PRIVATE(void) __sha512_init(_cc_hasher_t *sha) {
-    struct _cc_sha512 *ctx = (struct _cc_sha512*)sha->handle;
-    sha->method = _CC_SHA512_;
-
-    ctx->total[0] = 0;
-    ctx->total[1] = 0;
-
-    /* SHA-512 */
-    ctx->state[0] = UL64(0x6A09E667F3BCC908);
-    ctx->state[1] = UL64(0xBB67AE8584CAA73B);
-    ctx->state[2] = UL64(0x3C6EF372FE94F82B);
-    ctx->state[3] = UL64(0xA54FF53A5F1D36F1);
-    ctx->state[4] = UL64(0x510E527FADE682D1);
-    ctx->state[5] = UL64(0x9B05688C2B3E6C1F);
-    ctx->state[6] = UL64(0x1F83D9ABFB41BD6B);
-    ctx->state[7] = UL64(0x5BE0CD19137E2179);
-}/*
- * SHA-512 context setup
- */
-_CC_API_PRIVATE(void) __sha384_init(_cc_hasher_t *sha) {
-    struct _cc_sha512 *ctx = (struct _cc_sha512*)sha->handle;
-    sha->method = _CC_SHA384_;
-    
-    ctx->total[0] = 0;
-    ctx->total[1] = 0;
-
-    /* SHA-384 */
-    ctx->state[0] = UL64(0xCBBB9D5DC1059ED8);
-    ctx->state[1] = UL64(0x629A292A367CD507);
-    ctx->state[2] = UL64(0x9159015A3070DD17);
-    ctx->state[3] = UL64(0x152FECD8F70E5939);
-    ctx->state[4] = UL64(0x67332667FFC00B31);
-    ctx->state[5] = UL64(0x8EB44A8768581511);
-    ctx->state[6] = UL64(0xDB0C2E0D64F98FA7);
-    ctx->state[7] = UL64(0x47B5481DBEFA4FA4);
-}
-/*
- * SHA-512 context free
- */
-_CC_API_PRIVATE(void) __free_sha512(_cc_hasher_t *ctx) {
-    if (ctx->handle) {
-        _cc_free((struct _cc_sha512 *)ctx->handle);
-    }
-}
-#if !defined(_CC_SHA512_PROCESS_ALT_)
 
 /*
  * Round constants
@@ -192,13 +134,47 @@ _CC_API_PRIVATE(void) __sha512_process(struct _cc_sha512 *ctx, const byte_t data
     ctx->state[6] += G;
     ctx->state[7] += H;
 }
-#endif /* !CC_SHA512_PROCESS_ALT */
+#endif /*# _CC_USE_OPENSSL_*/
 
+/*
+ * SHA-512 context setup
+ */
+_CC_API_PUBLIC(void) _cc_sha512_init(_cc_sha512_t *ctx, bool_t is384) {
+#ifndef _CC_USE_OPENSSL_
+    ctx->total[0] = 0;
+    ctx->total[1] = 0;
+    ctx->is384 = (byte_t)is384;
+    if (is384) {
+        /* SHA-384 */
+        ctx->state[0] = UL64(0xCBBB9D5DC1059ED8);
+        ctx->state[1] = UL64(0x629A292A367CD507);
+        ctx->state[2] = UL64(0x9159015A3070DD17);
+        ctx->state[3] = UL64(0x152FECD8F70E5939);
+        ctx->state[4] = UL64(0x67332667FFC00B31);
+        ctx->state[5] = UL64(0x8EB44A8768581511);
+        ctx->state[6] = UL64(0xDB0C2E0D64F98FA7);
+        ctx->state[7] = UL64(0x47B5481DBEFA4FA4);
+    } else {
+        /* SHA-512 */
+        ctx->state[0] = UL64(0x6A09E667F3BCC908);
+        ctx->state[1] = UL64(0xBB67AE8584CAA73B);
+        ctx->state[2] = UL64(0x3C6EF372FE94F82B);
+        ctx->state[3] = UL64(0xA54FF53A5F1D36F1);
+        ctx->state[4] = UL64(0x510E527FADE682D1);
+        ctx->state[5] = UL64(0x9B05688C2B3E6C1F);
+        ctx->state[6] = UL64(0x1F83D9ABFB41BD6B);
+        ctx->state[7] = UL64(0x5BE0CD19137E2179);
+    }
+#else
+    ctx->handle = (uintptr_t)EVP_MD_CTX_new();
+    EVP_DigestInit_ex((EVP_MD_CTX *)ctx->handle, is384 ? EVP_sha384() : EVP_sha512(), NULL);
+#endif
+}
 /*
  * SHA-512 process buffer
  */
-_CC_API_PRIVATE(void) __sha512_update(_cc_hasher_t *sha, const byte_t *input, size_t length) {
-    struct _cc_sha512 *ctx = (struct _cc_sha512 *)sha->handle;
+_CC_API_PUBLIC(void) _cc_sha512_update(_cc_sha512_t *ctx, const byte_t *input, size_t length) {
+#ifndef _CC_USE_OPENSSL_
     size_t fill;
     unsigned int left;
 
@@ -232,19 +208,19 @@ _CC_API_PRIVATE(void) __sha512_update(_cc_hasher_t *sha, const byte_t *input, si
     if (length > 0) {
         memcpy((void *)(ctx->buffer + left), input, length);
     }
+#else
+    _cc_assert(ctx->handle != 0);
+    if (ctx->handle) {
+        EVP_DigestUpdate((EVP_MD_CTX *)ctx->handle, input, length);
+    }
+#endif
 }
-
-static const byte_t sha512_padding[128] = {
-    0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0,    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 /*
  * SHA-512 final digest
  */
-_CC_API_PRIVATE(void) __sha512_final(_cc_hasher_t *sha, byte_t *digest, int32_t *digest_length) {
-    struct _cc_sha512 *ctx = (struct _cc_sha512 *)sha->handle;
+_CC_API_PUBLIC(void) _cc_sha512_final(_cc_sha512_t *ctx, byte_t *digest, int32_t *length) {
+#ifndef _CC_USE_OPENSSL_
     size_t last, padn;
     uint64_t high, low;
     byte_t msglen[16];
@@ -258,8 +234,8 @@ _CC_API_PRIVATE(void) __sha512_final(_cc_hasher_t *sha, byte_t *digest, int32_t 
     last = (size_t)(ctx->total[0] & 0x7F);
     padn = (last < 112) ? (112 - last) : (240 - last);
 
-    __sha512_update(sha, sha512_padding, padn);
-    __sha512_update(sha, msglen, 16);
+    _cc_sha512_update(ctx, sha_padding, padn);
+    _cc_sha512_update(ctx, msglen, 16);
 
     PUT_UINT64_BE(ctx->state[0], digest, 0);
     PUT_UINT64_BE(ctx->state[1], digest, 8);
@@ -268,55 +244,34 @@ _CC_API_PRIVATE(void) __sha512_final(_cc_hasher_t *sha, byte_t *digest, int32_t 
     PUT_UINT64_BE(ctx->state[4], digest, 32);
     PUT_UINT64_BE(ctx->state[5], digest, 40);
 
-    if (sha->method == _CC_SHA512_) {
+    if (ctx->is384 == 0) {
         PUT_UINT64_BE(ctx->state[6], digest, 48);
         PUT_UINT64_BE(ctx->state[7], digest, 56);
     }
-    if (digest_length) {
-        *digest_length = sha->method == _CC_SHA512_ ? _CC_SHA512_DIGEST_LENGTH_ : _CC_SHA384_DIGEST_LENGTH_;
+    if (length) {
+        *length = ctx->is384 ? _CC_SHA384_DIGEST_LENGTH_ : _CC_SHA512_DIGEST_LENGTH_;
     }
+#else
+    _cc_assert(ctx->handle != 0);
+    if (ctx->handle) {
+        EVP_DigestFinal_ex((EVP_MD_CTX *)ctx->handle, digest, (unsigned int *)length);
+        EVP_MD_CTX_free((EVP_MD_CTX *)ctx->handle);
+        ctx->handle = 0;
+    }
+#endif
 }
-
-#endif /* !CC_SHA512_ALT */
-_CC_API_PUBLIC(void) _cc_sha384_init(_cc_hasher_t *sha) {
-    sha->handle = (uintptr_t)_cc_malloc(sizeof(struct _cc_sha512));
-    sha->reset = __sha384_init;
-    sha->update = __sha512_update;
-    sha->final = __sha512_final;
-    sha->free = __free_sha512;
-
-    __sha384_init(sha);
-}
-
-_CC_API_PUBLIC(void) _cc_sha512_init(_cc_hasher_t *sha) {
-    sha->handle = (uintptr_t)_cc_malloc(sizeof(struct _cc_sha512));
-    sha->method = _CC_SHA512_;
-    sha->reset = __sha512_init;
-    sha->update = __sha512_update;
-    sha->final = __sha512_final;
-    sha->free = __free_sha512;
-
-    __sha512_init(sha);
-}
-#endif /* _CC_USE_OPENSSL_ */
 
 /*
  * output = SHA-512( input buffer )
  */
 _CC_API_PUBLIC(void) _cc_sha512(const byte_t *input, size_t length, tchar_t *output, bool_t is384) {
-    _cc_hasher_t c;
     byte_t results[_CC_SHA512_DIGEST_LENGTH_];
     int32_t digest_length = _CC_SHA512_DIGEST_LENGTH_;
 
-    if (is384)  {
-        _cc_sha384_init(&c);
-    } else {
-        _cc_sha512_init(&c);
-    }
-
-    c.update(&c, input, length);
-    c.final(&c, results, &digest_length);
-    c.free(&c);
+    _cc_sha512_t c;
+    _cc_sha512_init(&c, is384);
+    _cc_sha512_update(&c, input, length);
+    _cc_sha512_final(&c, results, &digest_length);
 
     _cc_bytes2hex(results, digest_length, output, digest_length * 2);
 }
@@ -328,31 +283,25 @@ _CC_API_PUBLIC(bool_t) _cc_sha512_fp(FILE *fp, tchar_t *output, bool_t is384) {
     byte_t results[_CC_SHA512_DIGEST_LENGTH_];
     byte_t buf[1024 * 16];
     size_t i;
-    long seek_cur = 0;
-    _cc_hasher_t c;
+    long cur = 0;
+    _cc_sha512_t c;
     int32_t digest_length = _CC_SHA512_DIGEST_LENGTH_;
 
     if (fp == NULL) {
         return false;
     }
+    _cc_sha512_init(&c, is384);
 
-    if (is384)  {
-        _cc_sha384_init(&c);
-    } else {
-        _cc_sha512_init(&c);
-    }
-
-    seek_cur = ftell(fp);
+    cur = ftell(fp);
     fseek(fp, 0, SEEK_SET);
 
     while ((i = fread(buf, sizeof(byte_t), _cc_countof(buf), fp))) {
-        c.update(&c, buf, i);
+        _cc_sha512_update(&c, buf, i);
     }
 
-    c.final(&c, results, &digest_length);
-    c.free(&c);
+    _cc_sha512_final(&c, results, &digest_length);
 
-    fseek(fp, seek_cur, SEEK_SET);
+    fseek(fp, cur, SEEK_SET);
 
     _cc_bytes2hex(results, digest_length, output, digest_length * 2);
 

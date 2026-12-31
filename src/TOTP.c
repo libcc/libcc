@@ -4,7 +4,7 @@
 #include <libcc/crypto/base32.h>
 
 /* HOTP - HMAC-Based One-Time Password (RFC 4226) */
-static uint32_t hotp(_cc_hasher_t* hmac, uint64_t counter) {
+static uint32_t hotp(_cc_hmac_t* hmac, uint64_t counter) {
     uint8_t digest[_CC_SHA1_DIGEST_LENGTH_];
     int32_t digest_length = _CC_SHA1_DIGEST_LENGTH_;
     uint8_t counter_bytes[8];
@@ -19,8 +19,8 @@ static uint32_t hotp(_cc_hasher_t* hmac, uint64_t counter) {
     }
     
     /* Compute HMAC-SHA1 */
-    hmac->update(hmac, counter_bytes, 8);
-    hmac->final(hmac, digest, &digest_length);
+    _cc_hmac_update(hmac, counter_bytes, 8);
+    _cc_hmac_final(hmac, digest, &digest_length);
     
     /* Dynamic truncation */
     offset = digest[_CC_SHA1_DIGEST_LENGTH_ - 1] & 0x0F;
@@ -43,7 +43,7 @@ _CC_API_PUBLIC(uint32_t) _cc_generate_totp(const tchar_t *secret, uint32_t time_
     size_t length;
     uint64_t time_step;
     uint32_t code;
-    _cc_hasher_t hmac;
+    _cc_hmac_t hmac;
     
     if (_cc_unlikely(secret == NULL || time_step_seconds == 0)) {
         return 0;
@@ -61,7 +61,7 @@ _CC_API_PUBLIC(uint32_t) _cc_generate_totp(const tchar_t *secret, uint32_t time_
     _cc_hmac_init(&hmac, _CC_SHA1_, password, length);
     /* Generate HOTP using time as counter */
     code = hotp(&hmac, time_step);
-    hmac.free(&hmac);
+    _cc_free_hmac(&hmac);
 
     return code;
 }
@@ -71,7 +71,7 @@ _CC_API_PUBLIC(bool_t) _cc_verify_totp(const tchar_t *secret, uint32_t code, uin
     uint8_t password[64];
     size_t length;
     uint64_t time_step;
-    _cc_hasher_t hmac;
+    _cc_hmac_t hmac;
     int i;
     
     if (_cc_unlikely(secret == NULL || time_step_seconds == 0 || window < 0)) {
@@ -90,12 +90,12 @@ _CC_API_PUBLIC(bool_t) _cc_verify_totp(const tchar_t *secret, uint32_t code, uin
     _cc_hmac_init(&hmac, _CC_SHA1_, password, length);
     for (i = -window; i <= window; i++) {
         if (hotp(&hmac, time_step + (uint64_t)i) == code) {
-            hmac.free(&hmac);
+            _cc_free_hmac(&hmac);
             return true;
         }
         hmac.reset(&hmac);
     }
-    hmac.free(&hmac);
+    _cc_free_hmac(&hmac);
     return false;
 }
 

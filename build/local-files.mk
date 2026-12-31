@@ -40,25 +40,10 @@ endif # --end USE_LIB_SQLITE3--
 
 #MACROS += _CC_SYSLOG_RFC5424_
 
+	#
 LOCAL_SRC_FILES += \
-	$(SRCROOT)/src/crypto/aes.c \
-	$(SRCROOT)/src/crypto/base16.c \
-	$(SRCROOT)/src/crypto/base32.c \
-	$(SRCROOT)/src/crypto/base58.c \
-	$(SRCROOT)/src/crypto/base64.c \
-	$(SRCROOT)/src/crypto/md2.c \
-	$(SRCROOT)/src/crypto/md4.c \
-	$(SRCROOT)/src/crypto/md5.c \
-	$(SRCROOT)/src/crypto/sha1.c \
-	$(SRCROOT)/src/crypto/sha256.c \
-	$(SRCROOT)/src/crypto/sha512.c \
-	$(SRCROOT)/src/crypto/hmac.c \
-	$(SRCROOT)/src/crypto/des.c \
-	$(SRCROOT)/src/crypto/xxtea.c \
-	$(SRCROOT)/src/crypto/OpenSSL.c \
 	$(SRCROOT)/src/crc.c \
 	$(SRCROOT)/src/UTF.c \
-	$(SRCROOT)/src/GBK.c \
 	$(SRCROOT)/src/list.c \
 	$(SRCROOT)/src/queue.c \
 	$(SRCROOT)/src/hmap.c \
@@ -76,32 +61,51 @@ LOCAL_SRC_FILES += \
 	$(SRCROOT)/src/cpu.c \
 	$(SRCROOT)/src/file.c \
 	$(SRCROOT)/src/snowflake.c \
-	$(SRCROOT)/src/TOTP.c \
 	$(SRCROOT)/src/malloc/alloc.c \
 	$(SRCROOT)/src/thread/thread.c \
 	$(SRCROOT)/src/atomic/atomic.c \
+	$(SRCROOT)/src/atomic/rwlock.c \
 	$(SRCROOT)/src/os/os.c \
 	$(SRCROOT)/src/event/event.c \
 	$(SRCROOT)/src/event/loop.c \
 	$(SRCROOT)/src/event/select.c \
 	$(SRCROOT)/src/event/timeout.c \
-	$(SRCROOT)/src/event/buffer.c \
+	$(SRCROOT)/src/event/io_buffer.c \
 	$(SRCROOT)/src/event/tcp.c \
-	$(SRCROOT)/src/json/json.c \
-	$(SRCROOT)/src/json/json.array.c \
-	$(SRCROOT)/src/json/json.object.c \
-	$(SRCROOT)/src/json/json.parser.c \
-	$(SRCROOT)/src/ini/ini.c \
-	$(SRCROOT)/src/ini/ini.parser.c\
-	$(SRCROOT)/src/xml/xml.c \
-	$(SRCROOT)/src/xml/xml.parser.c \
 	$(SRCROOT)/src/tick.c \
 	$(SRCROOT)/src/time.c \
 	$(SRCROOT)/src/inet.c \
 	$(SRCROOT)/src/socket.c \
 	$(SRCROOT)/src/power.c  \
 	$(SRCROOT)/src/misc.c \
+	$(SRCROOT)/src/GBK.c \
 	$(SRCROOT)/src/main.c
+
+#LOCAL_SRC_FILES += $(SRCROOT)/src/crypto/aes.c \
+	$(SRCROOT)/src/crypto/base16.c \
+	$(SRCROOT)/src/crypto/base32.c \
+	$(SRCROOT)/src/crypto/base58.c \
+	$(SRCROOT)/src/crypto/base64.c \
+	$(SRCROOT)/src/crypto/md2.c \
+	$(SRCROOT)/src/crypto/md4.c \
+	$(SRCROOT)/src/crypto/md5.c \
+	$(SRCROOT)/src/crypto/sha1.c \
+	$(SRCROOT)/src/crypto/sha256.c \
+	$(SRCROOT)/src/crypto/sha512.c \
+	$(SRCROOT)/src/crypto/hmac.c \
+	$(SRCROOT)/src/crypto/des.c \
+	$(SRCROOT)/src/crypto/xxtea.c \
+	$(SRCROOT)/src/crypto/OpenSSL.c\
+	$(SRCROOT)/src/TOTP.c
+
+#LOCAL_SRC_FILES += $(SRCROOT)/src/json/json.c \
+	$(SRCROOT)/src/json/json.array.c \
+	$(SRCROOT)/src/json/json.object.c \
+	$(SRCROOT)/src/json/json.parser.c \
+	$(SRCROOT)/src/ini/ini.c \
+	$(SRCROOT)/src/ini/ini.parser.c\
+	$(SRCROOT)/src/xml/xml.c \
+	$(SRCROOT)/src/xml/xml.parser.c
 
 ifneq ($(filter $(PLATFORM), freebsd unix),)
 	LOCAL_SRC_FILES += \

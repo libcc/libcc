@@ -1,7 +1,5 @@
 #include <libcc/crypto/des.h>
-#ifdef _CC_USE_OPENSS_
-#include "openssl/openssl_des.c"
-#else
+
 /*
  * 32-bit integer manipulation macros (big endian)
  */
@@ -213,14 +211,6 @@ static const uint32_t RHs[16] = {
         b = t;          \
     }
 
-_CC_API_PUBLIC(void) _cc_des_init(_cc_des_t* ctx) {
-    memset(ctx, 0, sizeof(_cc_des_t));
-}
-
-_CC_API_PUBLIC(void) _cc_des3_init(_cc_des3_t* ctx) {
-    memset(ctx, 0, sizeof(_cc_des3_t));
-}
-
 static const byte_t odd_parity_table[128] = {
     1,   2,   4,   7,   8,   11,  13,  14,  16,  19,  21,  22,  25,  26,  28,
     31,  32,  35,  37,  38,  41,  42,  44,  47,  49,  50,  52,  55,  56,  59,
@@ -231,29 +221,6 @@ static const byte_t odd_parity_table[128] = {
     181, 182, 185, 186, 188, 191, 193, 194, 196, 199, 200, 203, 205, 206, 208,
     211, 213, 214, 217, 218, 220, 223, 224, 227, 229, 230, 233, 234, 236, 239,
     241, 242, 244, 247, 248, 251, 253, 254};
-
-_CC_API_PUBLIC(void) _cc_des_key_set_parity(byte_t key[_CC_DES_KEY_SIZE_]) {
-    int i;
-
-    for (i = 0; i < _CC_DES_KEY_SIZE_; i++) {
-        key[i] = odd_parity_table[key[i] / 2];
-    }
-}
-
-/*
- * Check the given key's parity, returns false on failure, true on SUCCESS
- */
-_CC_API_PUBLIC(bool_t) _cc_des_key_check_key_parity(const byte_t key[_CC_DES_KEY_SIZE_]) {
-    int i;
-
-    for (i = 0; i < _CC_DES_KEY_SIZE_; i++) {
-        if (key[i] != odd_parity_table[key[i] / 2]) {
-            return false;
-        }
-    }
-
-    return true;
-}
 
 /*
  * Table of weak and semi-weak keys
@@ -297,15 +264,41 @@ static const byte_t weak_key_table[WEAK_KEY_COUNT][_CC_DES_KEY_SIZE_] = {
     {0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1, 0xFE},
     {0xFE, 0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1}};
 
+_CC_API_PUBLIC(void) _cc_des_init(_cc_des_t* ctx) {
+    memset(ctx, 0, sizeof(_cc_des_t));
+}
+
+_CC_API_PUBLIC(void) _cc_des3_init(_cc_des3_t* ctx) {
+    memset(ctx, 0, sizeof(_cc_des3_t));
+}
+
+_CC_API_PUBLIC(void) _cc_des_key_set_parity(byte_t key[_CC_DES_KEY_SIZE_]) {
+    int i;
+    for (i = 0; i < _CC_DES_KEY_SIZE_; i++) {
+        key[i] = odd_parity_table[key[i] / 2];
+    }
+}
+
+/*
+ * Check the given key's parity, returns false on failure, true on SUCCESS
+ */
+_CC_API_PUBLIC(bool_t) _cc_des_key_check_key_parity(const byte_t key[_CC_DES_KEY_SIZE_]) {
+    int i;
+    for (i = 0; i < _CC_DES_KEY_SIZE_; i++) {
+        if (key[i] != odd_parity_table[key[i] / 2]) {
+            return false;
+        }
+    }
+    return true;
+}
+
 _CC_API_PUBLIC(bool_t) _cc_des_key_check_weak(const byte_t key[_CC_DES_KEY_SIZE_]) {
     int i;
-
     for (i = 0; i < WEAK_KEY_COUNT; i++) {
         if (memcmp(weak_key_table[i], key, _CC_DES_KEY_SIZE_) == 0) {
             return true;
         }
     }
-
     return false;
 }
 
@@ -424,7 +417,6 @@ _CC_API_PRIVATE(void) des3_set2key(uint32_t esk[96], uint32_t dsk[96], const byt
  */
 _CC_API_PUBLIC(void) _cc_des3_set2key_enc(_cc_des3_t *ctx, const byte_t key[_CC_DES_KEY_SIZE_ * 2]) {
     uint32_t sk[96];
-
     des3_set2key(ctx->sk, sk, key);
 }
 
@@ -433,13 +425,11 @@ _CC_API_PUBLIC(void) _cc_des3_set2key_enc(_cc_des3_t *ctx, const byte_t key[_CC_
  */
 _CC_API_PUBLIC(void) _cc_des3_set2key_dec(_cc_des3_t *ctx, const byte_t key[_CC_DES_KEY_SIZE_ * 2]) {
     uint32_t sk[96];
-
     des3_set2key(sk, ctx->sk, key);
 }
 
 _CC_API_PRIVATE(void) des3_set3key(uint32_t esk[96], uint32_t dsk[96], const byte_t key[24]) {
     int i;
-
     _cc_des_setkey(esk, key);
     _cc_des_setkey(dsk + 32, key + 8);
     _cc_des_setkey(esk + 64, key + 16);
@@ -461,7 +451,6 @@ _CC_API_PRIVATE(void) des3_set3key(uint32_t esk[96], uint32_t dsk[96], const byt
  */
 _CC_API_PUBLIC(void) _cc_des3_set3key_enc(_cc_des3_t *ctx, const byte_t key[_CC_DES_KEY_SIZE_ * 3]) {
     uint32_t sk[96];
-
     des3_set3key(ctx->sk, sk, key);
 }
 
@@ -470,7 +459,6 @@ _CC_API_PUBLIC(void) _cc_des3_set3key_enc(_cc_des3_t *ctx, const byte_t key[_CC_
  */
 _CC_API_PUBLIC(void) _cc_des3_set3key_dec(_cc_des3_t *ctx, const byte_t key[_CC_DES_KEY_SIZE_ * 3]) {
     uint32_t sk[96];
-
     des3_set3key(sk, ctx->sk, key);
 }
 
@@ -539,8 +527,7 @@ _CC_API_PUBLIC(int) _cc_des_crypt_cbc(_cc_des_t *ctx, int mode, size_t length, b
             length -= 8;
         }
     }
-
-    return (0);
+    return 0;
 }
 
 /*
@@ -618,7 +605,5 @@ _CC_API_PUBLIC(int) _cc_des3_crypt_cbc(_cc_des3_t *ctx, int mode, size_t length,
             length -= 8;
         }
     }
-
     return 0;
 }
-#endif

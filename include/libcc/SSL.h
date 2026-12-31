@@ -1,6 +1,6 @@
 
-#ifndef _C_CC_OPENSSL_C_H_INCLUDED_
-#define _C_CC_OPENSSL_C_H_INCLUDED_
+#ifndef _C_CC_SSL_C_H_INCLUDED_
+#define _C_CC_SSL_C_H_INCLUDED_
 
 #include "alloc.h"
 #include "socket.h"
