@@ -132,7 +132,7 @@ _CC_FORCE_INLINE_ void _cc_sds_set_length(_cc_sds_t s, size_t length) {
         }
         break;
         case _SDS_MASK_64_: {
-            ((struct _sds_hdr64 *)(hdr - sizeof(struct _sds_hdr64)))->length = (uint32_t)length;
+            ((struct _sds_hdr64 *)(hdr - sizeof(struct _sds_hdr64)))->length = (uint64_t)length;
         }
         break;
     }
