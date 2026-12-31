@@ -88,8 +88,8 @@ _CC_API_PUBLIC(int32_t) _cc_io_buffer_send(_cc_event_t *e, _cc_io_buffer_t *io, 
         }
     #endif
     }
-    _cc_mutex_unlock(io->lock_of_writable);
     if (length == off || off < 0) {
+        _cc_mutex_unlock(io->lock_of_writable);
         return off;
     }
 
