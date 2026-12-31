@@ -15,20 +15,9 @@
 		41CDDE2229A3857C008F372C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 41CDDE2129A3857C008F372C /* Assets.xcassets */; };
 		41CDDE2529A3857C008F372C /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 41CDDE2329A3857C008F372C /* LaunchScreen.storyboard */; };
 		41CDDE2829A3857C008F372C /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 41CDDE2729A3857C008F372C /* main.m */; };
-		425720BE2F09FD150060EE45 /* cc.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 41CDDE3429A385AB008F372C /* cc.framework */; };
-		425720CB2F09FFCB0060EE45 /* cc.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = 41CDDE3429A385AB008F372C /* cc.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		42703F9B30E691C0009EFE05 /* libcc.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 42703F9A30E691C0009EFE05 /* libcc.dylib */; };
 		42AA27B82F17384800D5ABE2 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 42AA27B52F17384800D5ABE2 /* Security.framework */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		41CDDE3329A385AB008F372C /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 41CDDE2F29A385AB008F372C /* cc.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 414E4AF21F6CB6A20085AF50;
-			remoteInfo = cc;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		425720C32F09FDBE0060EE45 /* CopyFiles */ = {
@@ -37,7 +26,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				425720CB2F09FFCB0060EE45 /* cc.framework in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -57,7 +45,7 @@
 		41CDDE2429A3857C008F372C /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		41CDDE2629A3857C008F372C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		41CDDE2729A3857C008F372C /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
-		41CDDE2F29A385AB008F372C /* cc.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = cc.xcodeproj; sourceTree = "<group>"; };
+		42703F9A30E691C0009EFE05 /* libcc.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libcc.dylib; path = arm64/Debug/libcc.dylib; sourceTree = "<group>"; };
 		42AA27B52F17384800D5ABE2 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -66,8 +54,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				42703F9B30E691C0009EFE05 /* libcc.dylib in Frameworks */,
 				42AA27B82F17384800D5ABE2 /* Security.framework in Frameworks */,
-				425720BE2F09FD150060EE45 /* cc.framework in Frameworks */,
 				416D42B129DAC4CF00205B24 /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -78,7 +66,6 @@
 		41CDDE0929A3857B008F372C = {
 			isa = PBXGroup;
 			children = (
-				41CDDE2F29A385AB008F372C /* cc.xcodeproj */,
 				41CDDE1429A3857B008F372C /* test */,
 				41CDDE1329A3857B008F372C /* Products */,
 				41CDDE3829A38AB5008F372C /* Frameworks */,
@@ -111,17 +98,10 @@
 			path = test;
 			sourceTree = "<group>";
 		};
-		41CDDE3029A385AB008F372C /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				41CDDE3429A385AB008F372C /* cc.framework */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
 		41CDDE3829A38AB5008F372C /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				42703F9A30E691C0009EFE05 /* libcc.dylib */,
 				42AA27B52F17384800D5ABE2 /* Security.framework */,
 				416D42AF29DAC4CF00205B24 /* WebKit.framework */,
 			);
@@ -139,6 +119,7 @@
 				41CDDE0F29A3857B008F372C /* Frameworks */,
 				41CDDE1029A3857B008F372C /* Resources */,
 				425720C32F09FDBE0060EE45 /* CopyFiles */,
+				42703F9C30E69484009EFE05 /* ShellScript */,
 			);
 			buildRules = (
 			);
@@ -156,7 +137,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1630;
+				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					41CDDE1129A3857B008F372C = {
 						CreatedOnToolsVersion = 12.0.1;
@@ -174,28 +155,12 @@
 			mainGroup = 41CDDE0929A3857B008F372C;
 			productRefGroup = 41CDDE1329A3857B008F372C /* Products */;
 			projectDirPath = "";
-			projectReferences = (
-				{
-					ProductGroup = 41CDDE3029A385AB008F372C /* Products */;
-					ProjectRef = 41CDDE2F29A385AB008F372C /* cc.xcodeproj */;
-				},
-			);
 			projectRoot = "";
 			targets = (
 				41CDDE1129A3857B008F372C /* test */,
 			);
 		};
 /* End PBXProject section */
-
-/* Begin PBXReferenceProxy section */
-		41CDDE3429A385AB008F372C /* cc.framework */ = {
-			isa = PBXReferenceProxy;
-			fileType = wrapper.framework;
-			path = cc.framework;
-			remoteRef = 41CDDE3329A385AB008F372C /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-/* End PBXReferenceProxy section */
 
 /* Begin PBXResourcesBuildPhase section */
 		41CDDE1029A3857B008F372C /* Resources */ = {
@@ -209,6 +174,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		42703F9C30E69484009EFE05 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\n$SRCROOT/Scripts/FrameworkBuilder.sh\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		41CDDE0E29A3857B008F372C /* Sources */ = {
@@ -303,6 +288,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 			};
 			name = Debug;
 		};
@@ -358,6 +344,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -370,8 +357,9 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8X9J3P3289;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = test/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -379,6 +367,7 @@
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					/opt/libcc/lib/arm64,
+					"$(PROJECT_DIR)/arm64/Debug",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = cn.libcc.test;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -395,8 +384,9 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8X9J3P3289;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = test/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -404,6 +394,7 @@
 				LIBRARY_SEARCH_PATHS = (
 					"$(inherited)",
 					/opt/libcc/lib/arm64,
+					"$(PROJECT_DIR)/arm64/Debug",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = cn.libcc.test;
 				PRODUCT_NAME = "$(TARGET_NAME)";

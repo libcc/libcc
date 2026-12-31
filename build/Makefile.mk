@@ -56,13 +56,13 @@ LOCAL_OBJ_FILES := $(subst $(SRCROOT),$(EXT_OBJ_PATH),$(LOCAL_OBJ_FILES))
 ##将.o文件编译成动态文件(.so,dll)##
 $(SO_SUF) $(DLL_SUF): $(LOCAL_OBJ_FILES)
 	@$(MKDIR) -p $(EXT_BIN_PATH)
-	$(CC) -shared -o $(EXT_BIN_PATH)/lib$(PROJECT_NAME)$@ $^ $(LDFLAGS) $(INSTALL_NAME)
+	$(CC) -shared -o $(EXT_BIN_PATH)/lib$(PROJECT_NAME)$@ $^ $(LDFLAGS)
 	$(call build-successfully,$(EXT_BIN_PATH),lib$(PROJECT_NAME)$@)
 
 ##将.o文件编译成动态文件(.dylib)##
 $(DYLIB_SUF): $(LOCAL_OBJ_FILES)
 	@$(MKDIR) -p $(EXT_BIN_PATH)
-	$(CC) -dynamiclib -o $(EXT_BIN_PATH)/lib$(PROJECT_NAME)$@ $^ $(LDFLAGS) $(INSTALL_NAME)
+	$(CC) -dynamiclib -o $(EXT_BIN_PATH)/lib$(PROJECT_NAME)$@ $^ $(LDFLAGS)
 	$(call build-successfully,$(EXT_BIN_PATH),lib$(PROJECT_NAME)$@)
 
 ##将.o文件编译成可执行文件##

@@ -1,4 +1,4 @@
-#include "../../event/event.c.h"
+#include "../event.c.h"
 #include <sys/event.h>
 
 #define _CC_KQUEUE_EVENTS_ _CC_MAX_CHANGE_EVENTS_

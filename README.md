@@ -67,6 +67,10 @@ make .a platform=linux debug=1
 # 构建动态库
 make .so platform=linux debug=1
 
+# 构建ios/osx
+make .dylib platform=osx debug=1
+make .dylib platform=ios debug=1
+
 # 构建测试程序
 make .bin target=tests build=test_event.c
 
@@ -81,61 +85,42 @@ make .a platform=linux debug=1 USE_LIB_MYSQL=1 USE_LIB_OPENSSL=1
 - `platform=windows` - Windows 系统
 
 **编译选项**：
-- `debug=1` - 调试版本（默认）
-- `release=1` - 发布版本
+- `debug=1` - 调试版本
+- `release=1` - 发布版本（默认）
 
 **功能模块**：
 - `USE_LIB_MYSQL=1` - 启用 MySQL 支持
 - `USE_LIB_SQLITE3=1` - 启用 SQLite 支持
 - `USE_LIB_OPENSSL=1` - 启用 OpenSSL 支持
 - `USE_LIB_SQLSERVER=1` - 启用 SQL Server 支持
+- `USE_LIB_HTTP=1` - 启用 HTTP 支持
 
-#### 2. CMake 构建
-```bash
-cmake -S . -B build/cmake
-cmake --build build/cmake
-```
-```bash
-# 通过Xcode 编译(macOS,iOS)
-cmake -S . -B build -G Xcode            # 生成 .xcodeproj
-cmake -S . -B build -G "Unix Makefiles" # 默认
-cmake -S . -B build -G Ninja            # 需 brew install ninja
-```
-默认生成静态库。通过 `-DBUILD_SHARED_LIBS=ON` 生成动态库；可用
-`-DUSE_LIB_SQLITE3=ON`、`-DUSE_LIB_MYSQL=ON`、`-DUSE_LIB_OPENSSL=ON`、
-`-DUSE_LIB_SQLSERVER=ON`、`-DUSE_LIB_URL_REQUEST=ON`、`-DUSE_LIB_SMTP=ON`
-或 `-DUSE_LIB_DNS=ON` 启用相应模块。
-
-#### 3. 脚本构建
+#### 2. 脚本构建
 ```bash
 # 调试版本
 cd build && ./build.sh debug
 
 # 发布版本
-cd build && ./build.sh release
+cd build && ./build.sh
 ```
 
-#### 4. Visual Studio 构建（Windows）
+#### 3. Visual Studio 构建（Windows）
 1. 打开 `proj.Win/libcc.vcxproj`
 2. 选择配置（Debug/Release）
 3. 构建解决方案
 
-#### 5. Xcode 构建（macOS/iOS）
-1. 打开 `proj.OSX/cc.xcodeproj` 或 `proj.IOS/cc.xcodeproj`
-2. 选择目标和配置
-3. 构建
-
-#### 6. Android NDK 构建
+#### 4. Android NDK 构建
 ```bash
 cd proj.Android/JNI
 ndk-build NDK_DEBUG=1
 ```
 
-### 构建输出
+## 构建输出
 构建完成后，库文件位于：
 - **静态库**：`lib/[arch]/[config]/libcc.a`
 - **动态库**：`bin/[arch]/[config]/libcc.so` (Linux/macOS) 或 `libcc.dll` (Windows)
 - **头文件**：`include/libcc.h` 及其子头文件
+
 
 ## ✨ HTTP Server
 [HTTP Server](https://libcc.cn/docs/libcc/tutorials/event-http.html) 基本的HTTP服务器教程将向您展示如何配置HTTP服务器，同时您将熟悉事件管理器和服务器API。

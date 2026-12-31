@@ -18,31 +18,17 @@ MIN_VERSION := 10.15
 # CUP
 # 改进后的架构检测逻辑（支持更多ARM变体）
 ifeq ($(arch),)
-	ARCH := $(shell uname -m 2>/dev/null || echo unknown)
+	ARCH ?= $(shell uname -m 2>/dev/null || echo unknown)
 	ARCH := $(patsubst armv7l,arm,$(ARCH))
 	ARCH := $(patsubst armv6l,arm,$(ARCH))
-	ifeq ($(ARCH), x86_64)
-		CFLAGS += -m64 -msse4.2
-		ARCH_x64 = 1
-	else ifeq ($(ARCH), i686)
-		CFLAGS += -m32 -msse2
-	else ifeq ($(ARCH), arm64)
-		#CFLAGS += -march=armv8-a+crc+crypto
-		CFLAGS += -m64
-		ARCH_x64 = 1
-	else ifeq ($(ARCH), arm)
-		#CFLAGS += -march=armv7-a+neon-vfpv4
-		CFLAGS += -m32
-	else
-		#$(warning Unknown architecture $(ARCH), using generic flags)
-		CFLAGS  += -m64
-		ARCH_x64 = 1
+	ARCH := $(patsubst armv8l,arm64,$(ARCH))
+	ARCH := $(patsubst aarch64,arm64,$(ARCH))
+	ARCH := $(patsubst amd64,x86_64,$(ARCH))
+	ifeq ($(filter $(ARCH),x86_64 i686 arm64 arm),)
+         $(warning Unknown architecture '$(ARCH)', using generic flags)
 	endif
-else ifeq ($(arch), x64)
-	CFLAGS  += -m64
-	ARCH_x64 = 1
-else ifeq ($(arch), x32)
-	CFLAGS  += -m32
+else
+	ARCH = $(arch)
 endif
 
 ##################################################
@@ -63,20 +49,17 @@ ifneq ($(filter $(PLATFORM), osx darwin),)
 endif
 
 ifeq ($(PLATFORM), ios)
+	SDK_PATH := $(shell xcrun --sdk iphoneos --show-sdk-path)
 	CC		= xcrun -sdk iphoneos clang
 	CPP		= xcrun -sdk iphoneos clang
-	ifdef ARCH_x64
-		CFLAGS  += -arch arm64 # x86_64
-	else
-		CFLAGS  += -arch armv7 # i386
-	endif
-	CFLAGS  += -mios-version-min=$(MIN_VERSION) -march=armv7-a -fmessage-length=0
-	LDFLAGS += -mios-version-min=$(MIN_VERSION) -march=armv7-a -Wl, -Bsymbolic-functions -read_only_relocs suppress
+	CFLAGS  += -mios-version-min=$(MIN_VERSION) -isysroot $(SDK_PATH) -fmessage-length=0
+	LDFLAGS += -mios-version-min=$(MIN_VERSION) -isysroot $(SDK_PATH) -Bsymbolic-functions -framework Foundation -framework UIKit
+	LDFLAGS += -Wl,-rpath,@executable_path/Frameworks
 else ifeq ($(PLATFORM), osx)
 	CC		= clang
 	CFLAGS  += -mmacosx-version-min=$(MIN_VERSION)
-	LDFLAGS += -Wl,-rpath,./ -mmacosx-version-min=$(MIN_VERSION) -Bsymbolic-functions -framework Foundation -framework CoreLocation -framework Cocoa
-	INSTALL_NAME = -install_name @loader_path/lib$(PROJECT_NAME)$@
+	LDFLAGS += -mmacosx-version-min=$(MIN_VERSION) -Bsymbolic-functions -framework Foundation -framework CoreLocation -framework Cocoa
+	LDFLAGS += -Wl,-rpath,@executable_path/Frameworks
 else ifeq ($(PLATFORM), linux)
 	LDFLAGS += -Wl,--rpath=./
 else ifeq ($(PLATFORM), freebsd)
@@ -87,8 +70,11 @@ else ifeq ($(PLATFORM), windows)
 
 endif
 
+CFLAGS  += -arch $(ARCH) -D_DARWIN_C_SOURCE
+LDFLAGS += -arch $(ARCH)
+
 ifeq ($(CC), gcc)
-	CFLAGS  += -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -D_GNU_SOURCE
+	CFLAGS  += -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
 endif
 
 # 如果 shared 未定义，则检查是否传递了 .so、.dylib .dll 或 .bin 参数

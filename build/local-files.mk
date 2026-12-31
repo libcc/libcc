@@ -62,9 +62,9 @@ LOCAL_SRC_FILES += \
 	$(SRCROOT)/src/snowflake.c \
 	$(SRCROOT)/src/malloc/alloc.c \
 	$(SRCROOT)/src/thread/thread.c \
-	$(SRCROOT)/src/atomic/atomic.c \
-	$(SRCROOT)/src/atomic/rwlock.c \
 	$(SRCROOT)/src/os/os.c \
+	$(SRCROOT)/src/atomic.c \
+	$(SRCROOT)/src/rwlock.c \
 	$(SRCROOT)/src/tick.c \
 	$(SRCROOT)/src/time.c \
 	$(SRCROOT)/src/inet.c \
@@ -72,6 +72,7 @@ LOCAL_SRC_FILES += \
 	$(SRCROOT)/src/power.c  \
 	$(SRCROOT)/src/misc.c \
 	$(SRCROOT)/src/GBK.c \
+	$(SRCROOT)/src/WS.header.c \
 	$(SRCROOT)/src/main.c
 
 LOCAL_SRC_FILES += $(SRCROOT)/src/event/event.c \
@@ -81,7 +82,7 @@ LOCAL_SRC_FILES += $(SRCROOT)/src/event/event.c \
 	$(SRCROOT)/src/event/io_buffer.c \
 	$(SRCROOT)/src/event/tcp.c
 
-#LOCAL_SRC_FILES += $(SRCROOT)/src/crypto/aes.c \
+LOCAL_SRC_FILES += $(SRCROOT)/src/crypto/aes.c \
 	$(SRCROOT)/src/crypto/base16.c \
 	$(SRCROOT)/src/crypto/base32.c \
 	$(SRCROOT)/src/crypto/base58.c \
@@ -98,7 +99,7 @@ LOCAL_SRC_FILES += $(SRCROOT)/src/event/event.c \
 	$(SRCROOT)/src/crypto/OpenSSL.c\
 	$(SRCROOT)/src/TOTP.c
 
-#LOCAL_SRC_FILES += $(SRCROOT)/src/json/json.c \
+LOCAL_SRC_FILES += $(SRCROOT)/src/json/json.c \
 	$(SRCROOT)/src/json/json.array.c \
 	$(SRCROOT)/src/json/json.object.c \
 	$(SRCROOT)/src/json/json.parser.c \
@@ -217,17 +218,16 @@ ifdef USE_LIB_MYSQL
 		$(SRCROOT)/src/db/mysql.c
 endif # --end USE_LIB_MYSQL--
 
-ifdef USE_LIB_URL_REQUEST
+ifdef USE_LIB_HTTP
 	LOCAL_SRC_FILES += \
 		$(SRCROOT)/src/gzip.c \
 		$(SRCROOT)/src/http/v2/http2.c \
-		$(SRCROOT)/src/http/v1/WS.header.c \
 		$(SRCROOT)/src/http/v1/header.c \
 		$(SRCROOT)/src/http/v1/request.parser.c \
 		$(SRCROOT)/src/http/v1/response.parser.c \
 		$(SRCROOT)/src/http/v1/request.c \
 		$(SRCROOT)/src/http/v1/request.response.c
-endif # --end USE_LIB_URL_REQUEST --
+endif # --end USE_LIB_HTTP --
 
 ifdef USE_LIB_SMTP
 	LOCAL_SRC_FILES += \
@@ -238,7 +238,7 @@ ifdef USE_LIB_SMTP
 endif # --end USE_LIB_SMTP --
 
 ifdef USE_LIB_FTP
-#LOCAL_SRC_FILES += \
+LOCAL_SRC_FILES += \
 		$(SRCROOT)/src/ftp/libftp.c \
 		$(SRCROOT)/src/ftp/connected.c \
 		$(SRCROOT)/src/ftp/login.c \

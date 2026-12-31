@@ -45,4 +45,5 @@ current_path=$(cd `dirname $0`; pwd)
 cd $current_path
 
 cd ..
+$MAKE_TOOL clean
 $MAKE_TOOL $TARGET_NAME platform=$PLATFORM $DEBUG

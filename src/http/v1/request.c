@@ -1,6 +1,4 @@
-#include <libcc/http_request.h>
-#include <libcc/gzip.h>
-#include <libcc/event.h>
+#include <libcc/http.h>
 
 /**/
 _CC_API_PUBLIC(bool_t) _cc_http_response_body(_cc_http_request_t *request, byte_t *source, size_t length);
@@ -74,19 +72,19 @@ _CC_API_PRIVATE(int) is_chunked_transfer(_cc_rbtree_t *headers) {
     #if 0
     if (data) {
         if (_tcsicmp(data->value, _T("chunked") == 0) {
-            return _CC_URL_TRANSFER_ENCODING_CHUNKED_;
+            return _CC_HTTP_TRANSFER_ENCODING_CHUNKED_;
         } else if (_tcsicmp(data->value, _T("identity") == 0) {
-            return _CC_URL_TRANSFER_ENCODING_IDENTITY_;
+            return _CC_HTTP_TRANSFER_ENCODING_IDENTITY_;
         }
-        return _CC_URL_TRANSFER_ENCODING_IDENTITY_;
+        return _CC_HTTP_TRANSFER_ENCODING_IDENTITY_;
     }
     #endif
-    return (data && _tcsicmp(data->value, _T("chunked")) == 0) ? _CC_URL_TRANSFER_ENCODING_CHUNKED_ : _CC_URL_TRANSFER_ENCODING_IDENTITY_;
+    return (data && _tcsicmp(data->value, _T("chunked")) == 0) ? _CC_HTTP_TRANSFER_ENCODING_CHUNKED_ : _CC_HTTP_TRANSFER_ENCODING_IDENTITY_;
 }
 
 _CC_API_PRIVATE(int) get_content_encoding(_cc_rbtree_t *headers) {
     const _cc_http_header_t *data = _cc_http_header_find(headers, _T("Content-Encoding"));
-    return (data && _tcsicmp(data->value, _T("gzip")) == 0) ? _CC_URL_CONTENT_ENCODING_GZIP_ : _CC_URL_CONTENT_ENCODING_PLAINTEXT_;
+    return (data && _tcsicmp(data->value, _T("gzip")) == 0) ? _CC_HTTP_CONTENT_ENCODING_GZIP_ : _CC_HTTP_CONTENT_ENCODING_PLAINTEXT_;
 }
 
 _CC_API_PRIVATE(bool_t) is_keep_alive(_cc_rbtree_t *headers) {
@@ -116,7 +114,7 @@ _CC_API_PUBLIC(bool_t) _cc_http_request_response_header(_cc_http_request_t *requ
     response->content_encoding = get_content_encoding(&response->headers);
     response->transfer_encoding = is_chunked_transfer(&response->headers);
     response->keep_alive = is_keep_alive(&response->headers);
-    if (response->transfer_encoding == _CC_URL_TRANSFER_ENCODING_IDENTITY_) {
+    if (response->transfer_encoding == _CC_HTTP_TRANSFER_ENCODING_IDENTITY_) {
         response->content_length = get_content_length(&response->headers);
     } else {
         response->content_length = 0;
@@ -124,7 +122,7 @@ _CC_API_PUBLIC(bool_t) _cc_http_request_response_header(_cc_http_request_t *requ
 
     _cc_buf_cleanup(&request->buffer);
 
-    if (response->content_encoding == _CC_URL_CONTENT_ENCODING_GZIP_) {
+    if (response->content_encoding == _CC_HTTP_CONTENT_ENCODING_GZIP_) {
         if (request->gzip) {
             _gzip_reset(request->gzip);
         } else {
@@ -148,7 +146,7 @@ _CC_API_PUBLIC(bool_t) _cc_http_request_response_body(_cc_http_request_t *reques
     io = request->io;
 
     if (io->r.off > 0) {
-        if (response->transfer_encoding == _CC_URL_TRANSFER_ENCODING_CHUNKED_) {
+        if (response->transfer_encoding == _CC_HTTP_TRANSFER_ENCODING_CHUNKED_) {
             if (!_cc_http_response_chunked(request, io)) {
                 return false;
             }
@@ -166,7 +164,7 @@ _CC_API_PUBLIC(bool_t) _cc_http_request_response_body(_cc_http_request_t *reques
             request->state = _CC_HTTP_STATE_ESTABLISHED_;
         }
         return true;
-    } else if (response->transfer_encoding == _CC_URL_TRANSFER_ENCODING_IDENTITY_ && response->content_length == 0) {
+    } else if (response->transfer_encoding == _CC_HTTP_TRANSFER_ENCODING_IDENTITY_ && response->content_length == 0) {
         request->state = _CC_HTTP_STATE_ESTABLISHED_;
     }
     return true;

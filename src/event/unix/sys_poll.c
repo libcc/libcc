@@ -1,4 +1,4 @@
-#include "event.c.h"
+#include "../event.c.h"
 #include <sys/poll.h>
 
 #define _CC_POLL_EVENTS_ 1024

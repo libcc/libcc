@@ -1,5 +1,5 @@
 #include <string.h>
-#include <libcc/WS.h>
+#include <libcc/WS.header.h>
 #include <libcc/rand.h>
 
 /**/

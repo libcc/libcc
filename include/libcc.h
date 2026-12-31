@@ -34,7 +34,7 @@
 #include "libcc/xml.h"
 #include "libcc/ini.h"
 #include "libcc/sql.h"
-#include "libcc/WS.h"
+#include "libcc/WS.header.h"
 #include "libcc/version.h"
 
 

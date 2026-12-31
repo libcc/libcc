@@ -5,6 +5,9 @@
 #include <wchar.h>
 #include "sds.h"
 #include "rbtree.h"
+#include "gzip.h"
+#include "url.h"
+#include "event.h"
 
 /* Set up for C function definitions, even when using C++ */
 #ifdef __cplusplus
@@ -20,6 +23,33 @@ enum {
     _CC_HTTP_ERROR_NOFOUND_,
     _CC_HTTP_ERROR_BADREQUEST_,
     _CC_HTTP_ERROR_TOOLARGE_,
+};
+enum {
+    _CC_HTTP_REQUEST_HEADER_ = 1,
+    _CC_HTTP_REQUEST_RESPONSE_HEADER_,
+    _CC_HTTP_REQUEST_RESPONSE_BODY_,
+    _CC_HTTP_REQUEST_RESPONSE_SUCCESS_,
+    _CC_HTTP_REQUEST_OUT_OF_MEMORY_,
+    _CC_HTTP_REQUEST_HEADER_ERROR_,
+    _CC_HTTP_REQUEST_ERROR_,
+    _CC_HTTP_REQUEST_HTTPS_ERROR_,
+
+    _CC_HTTP_REQUEST_INVALID_URL_,
+    _CC_HTTP_REQUEST_INVALID_HOST_,
+
+    _CC_HTTP_REQUEST_CONNECT_FAILED_,
+    _CC_HTTP_REQUEST_SEND_FAILED_,
+    _CC_HTTP_REQUEST_TIMEOUT_
+};
+
+enum {
+    _CC_HTTP_TRANSFER_ENCODING_IDENTITY_ = 0,
+    _CC_HTTP_TRANSFER_ENCODING_CHUNKED_ = 1
+};
+
+enum {
+    _CC_HTTP_CONTENT_ENCODING_PLAINTEXT_ = 0,
+    _CC_HTTP_CONTENT_ENCODING_GZIP_ = 1,
 };
 
 /* Status Codes */
@@ -189,6 +219,17 @@ typedef struct _cc_http_response_header {
     _cc_rbtree_t headers;
 } _cc_http_response_header_t;
 
+/**/
+typedef struct _cc_http_request {
+    _cc_io_buffer_t *io;
+    _gzip_t *gzip;
+    _cc_http_response_header_t *response;
+    _cc_url_t url;
+    _cc_buf_t buffer;
+    uint8_t state;
+    pvoid_t args;
+} _cc_http_request_t;
+
 typedef bool_t (*_cc_http_header_fn_t)(pvoid_t *arg, tchar_t *line, int32_t length);
 
 _CC_API_PUBLIC(_cc_http_header_t*) _cc_http_header_alloc(void);
@@ -212,6 +253,24 @@ _CC_API_PUBLIC(void) _cc_http_free_request_header(_cc_http_request_header_t **ht
 _CC_API_PUBLIC(bool_t) _cc_http_alloc_response_header(_cc_http_response_header_t **url_response, tchar_t *line, int32_t length);
 /**/
 _CC_API_PUBLIC(void) _cc_http_free_response_header(_cc_http_response_header_t **response_header);
+
+
+/**/
+_CC_API_PUBLIC(_cc_http_request_t*) _cc_http_request(const tchar_t *url, pvoid_t args);
+/**/
+_CC_API_PUBLIC(void) _cc_reset_http_request(_cc_http_request_t *request);
+/**/
+_CC_API_PUBLIC(void) _cc_free_http_request(_cc_http_request_t *request);
+/**/
+_CC_API_PUBLIC(bool_t) _cc_http_request_header(_cc_http_request_t *request, _cc_event_t *e);
+/**/
+_CC_API_PUBLIC(bool_t) _cc_http_request_response_header(_cc_http_request_t *request);
+/**/
+_CC_API_PUBLIC(bool_t) _cc_http_request_response_body(_cc_http_request_t *request);
+/**/
+_CC_API_PUBLIC(bool_t) _cc_http_request_ssl_handshake(_cc_http_request_t *request, _cc_event_t *e);
+/**/
+_CC_API_PUBLIC(bool_t) _cc_http_request_ssl(_cc_OpenSSL_t *openSSL,_cc_http_request_t *request, _cc_event_t *e);
 
 /* Ends C function definitions when using C++ */
 #ifdef __cplusplus

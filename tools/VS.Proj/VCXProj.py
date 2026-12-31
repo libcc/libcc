@@ -13,8 +13,7 @@ class VCXProj:
 
 		self.Headers = []
 		self.Sources = []
-
-		self.ProjPath = os.path.abspath(os.path.join(os.getcwd(), path))
+		self.ProjPath = os.path.abspath(os.path.join(os.path.dirname(__file__), path))
 
 		self.OutDir = '..\\lib';
 		self.ImportLibrary = ''
@@ -22,6 +21,7 @@ class VCXProj:
 		self.CharacterSet = "MultiByte"
 		
 		#print(self.ProjPath)
+		print (f"创建项目:{self.ProjName}，类型:{self.ConfigurationType}，路径:{self.ProjPath}")
 
 		self.Platforms = {
 			"Win32": {

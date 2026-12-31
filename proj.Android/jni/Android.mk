@@ -63,7 +63,7 @@ LOCAL_SRC_FILES := \
     ../../src/socket.c \
     ../../src/power.c  \
     ../../src/misc.c \
-    ../../src/gzip.c \
+    ../../src/WS.header.c \
     ../../src/malloc/alloc.c \
     ../../src/event/event.c \
     ../../src/event/loop.c \
@@ -72,12 +72,6 @@ LOCAL_SRC_FILES := \
     ../../src/event/io_buffer.c \
     ../../src/event/tcp.c \
     ../../src/event/linux/sys_epoll.c \
-    ../../src/http/v1/WS.header.c \
-    ../../src/http/v1/header.c \
-    ../../src/http/v1/request.parser.c \
-    ../../src/http/v1/response.parser.c \
-    ../../src/http/v1/request.c \
-    ../../src/http/v1/request.response.c \
     ../../src/thread/thread.c \
     ../../src/thread/pthread/sys_thread.c \
     ../../src/thread/pthread/sys_cond.c \
@@ -94,6 +88,14 @@ LOCAL_SRC_FILES := \
     ../../src/os/android/sys_locale.c \
     ../../src/os/android/sys_power.c \
     ../../src/main.c
+
+#LOCAL_SRC_FILES += \
+    ../../src/gzip.c \
+    ../../src/http/v1/header.c \
+    ../../src/http/v1/request.c \
+    ../../src/http/v1/request.parser.c \
+    ../../src/http/v1/request.response.c \
+    ../../src/http/v1/response.parser.c
 
 #LOCAL_SRC_FILES += \
     ../../src/json/json.c \

@@ -1,6 +1,4 @@
 #include <libcc.h>
-#include <libcc/event.h>
-#include <libcc/http_request.h>
 
 #define ENABLE_SSL 1
 

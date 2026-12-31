@@ -9,7 +9,7 @@ LIBHeaders = [
 ]
 
 if __name__ == "__main__":
-	vcxproj = VCXProj("sqlite3","DynamicLibrary","./")
+	vcxproj = VCXProj("sqlite3","DynamicLibrary","")
 	vcxproj.OutDir = "..\\bin"
 	vcxproj.ImportLibrary = "..\\lib"
 	vcxproj.addSource(LIBSources)
