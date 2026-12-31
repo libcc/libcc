@@ -154,9 +154,19 @@ _CC_API_PUBLIC(int) _cc_set_socket_timeout(_cc_socket_t fd, long ms) {
     return 0;
 }
 
+/* send() 的 flags：有 MSG_NOSIGNAL 的平台（Linux/Android/BSD 系/新版 Darwin）用它，
+ * 写已关闭的连接时返回 EPIPE 而不是收到 SIGPIPE。没有该宏的平台退化为 0。 */
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
 /**/
 _CC_API_PUBLIC(int32_t) _cc_send(_cc_socket_t fd, const byte_t* buf, int32_t length) {
-    int32_t result = send(fd, (char *)buf, length, 0);
+    int32_t result;
+#ifdef __CC_WINDOWS__
+    result = send(fd, (char *)buf, length, 0);
+#else
+    result = (int32_t)send(fd, (const char *)buf, length, MSG_NOSIGNAL);
+#endif
     if (result <= 0) {
         int err = _cc_last_errno();
         if ((result == 0 && err == 0) || would_block(err)) {
