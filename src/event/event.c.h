@@ -1,6 +1,9 @@
 #ifndef _C_CC_EVENT_C_H_INCLUDED_
 #define _C_CC_EVENT_C_H_INCLUDED_
 
+#include <libcc/alloc.h>
+#include <libcc/logger.h>
+#include <libcc/timeout.h>
 #include <libcc/event.h>
 #include <libcc/SSL.h>
 

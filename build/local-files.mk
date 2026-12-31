@@ -40,7 +40,6 @@ endif # --end USE_LIB_SQLITE3--
 
 #MACROS += _CC_SYSLOG_RFC5424_
 
-	#
 LOCAL_SRC_FILES += \
 	$(SRCROOT)/src/crc.c \
 	$(SRCROOT)/src/UTF.c \
@@ -66,12 +65,6 @@ LOCAL_SRC_FILES += \
 	$(SRCROOT)/src/atomic/atomic.c \
 	$(SRCROOT)/src/atomic/rwlock.c \
 	$(SRCROOT)/src/os/os.c \
-	$(SRCROOT)/src/event/event.c \
-	$(SRCROOT)/src/event/loop.c \
-	$(SRCROOT)/src/event/select.c \
-	$(SRCROOT)/src/event/timeout.c \
-	$(SRCROOT)/src/event/io_buffer.c \
-	$(SRCROOT)/src/event/tcp.c \
 	$(SRCROOT)/src/tick.c \
 	$(SRCROOT)/src/time.c \
 	$(SRCROOT)/src/inet.c \
@@ -80,6 +73,13 @@ LOCAL_SRC_FILES += \
 	$(SRCROOT)/src/misc.c \
 	$(SRCROOT)/src/GBK.c \
 	$(SRCROOT)/src/main.c
+
+LOCAL_SRC_FILES += $(SRCROOT)/src/event/event.c \
+	$(SRCROOT)/src/event/loop.c \
+	$(SRCROOT)/src/event/select.c \
+	$(SRCROOT)/src/event/timeout.c \
+	$(SRCROOT)/src/event/io_buffer.c \
+	$(SRCROOT)/src/event/tcp.c
 
 #LOCAL_SRC_FILES += $(SRCROOT)/src/crypto/aes.c \
 	$(SRCROOT)/src/crypto/base16.c \
@@ -116,8 +116,8 @@ ifneq ($(filter $(PLATFORM), freebsd unix),)
 		$(SRCROOT)/src/os/unix/sys_socket.c \
 		$(SRCROOT)/src/os/unix/sys_loadso.c \
 		$(SRCROOT)/src/os/unix/sys_clipboard.c \
-		$(SRCROOT)/src/os/unix/sys_kqueue.c \
-		$(SRCROOT)/src/os/unix/sys_poll.c \
+		$(SRCROOT)/src/event/unix/sys_kqueue.c \
+		$(SRCROOT)/src/event/unix/sys_poll.c \
 		$(SRCROOT)/src/thread/pthread/sys_thread.c \
 		$(SRCROOT)/src/thread/pthread/sys_cond.c \
 		$(SRCROOT)/src/thread/pthread/sys_mutex.c \
@@ -136,7 +136,7 @@ ifneq ($(filter $(PLATFORM), osx),)
 		$(SRCROOT)/src/os/unix/sys_unix.c \
 		$(SRCROOT)/src/os/unix/sys_socket.c \
 		$(SRCROOT)/src/os/unix/sys_loadso.c \
-		$(SRCROOT)/src/os/unix/sys_kqueue.c \
+		$(SRCROOT)/src/event/unix/sys_kqueue.c \
 		$(SRCROOT)/src/thread/pthread/sys_thread.c \
 		$(SRCROOT)/src/thread/pthread/sys_cond.c \
 		$(SRCROOT)/src/thread/pthread/sys_mutex.c \
@@ -153,8 +153,8 @@ ifneq ($(filter $(PLATFORM), ios),)
 		$(SRCROOT)/src/os/IOS/sys_clipboard.m \
 		$(SRCROOT)/src/os/unix/sys_unix.c \
 		$(SRCROOT)/src/os/unix/sys_socket.c \
-		$(SRCROOT)/src/os/unix/sys_kqueue.c \
-		$(SRCROOT)/src/os/unix/sys_poll.c \
+		$(SRCROOT)/src/event/unix/sys_kqueue.c \
+		$(SRCROOT)/src/event/unix/sys_poll.c \
 		$(SRCROOT)/src/thread/pthread/sys_thread.c \
 		$(SRCROOT)/src/thread/pthread/sys_mutex.c \
 		$(SRCROOT)/src/thread/pthread/sys_cond.c \
@@ -171,7 +171,7 @@ ifeq ($(PLATFORM), linux)
 		$(SRCROOT)/src/os/linux/sys_time.c \
 		$(SRCROOT)/src/os/linux/sys_power.c \
 		$(SRCROOT)/src/os/linux/sys_socket.c \
-		$(SRCROOT)/src/os/linux/sys_epoll.c \
+		$(SRCROOT)/src/event/linux/sys_epoll.c \
 		$(SRCROOT)/src/thread/pthread/sys_thread.c \
 		$(SRCROOT)/src/thread/pthread/sys_cond.c \
 		$(SRCROOT)/src/thread/pthread/sys_mutex.c \
@@ -193,9 +193,9 @@ ifeq ($(PLATFORM), windows)
 		$(SRCROOT)/src/os/windows/sys_power.c \
 		$(SRCROOT)/src/os/windows/sys_socket.c \
 		$(SRCROOT)/src/os/windows/sys_loadso.c \
-		$(SRCROOT)/src/os/windows/sys_WSA.c \
-		$(SRCROOT)/src/os/windows/sys_iocp.c \
-		$(SRCROOT)/src/os/windows/sys_io_context.c \
+		$(SRCROOT)/src/event/windows/sys_WSA.c \
+		$(SRCROOT)/src/event/windows/sys_iocp.c \
+		$(SRCROOT)/src/event/windows/sys_io_context.c \
 		$(SRCROOT)/src/thread/windows/sys_thread.c \
 		$(SRCROOT)/src/thread/windows/sys_cond.c \
 		$(SRCROOT)/src/thread/windows/sys_mutex.c \

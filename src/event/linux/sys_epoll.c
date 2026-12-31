@@ -1,7 +1,4 @@
-#include "../../event/event.c.h"
-#include <libcc/alloc.h>
-#include <libcc/logger.h>
-#include <libcc/timeout.h>
+#include "../event.c.h"
 #include <sys/epoll.h>
 
 #define _CC_EPOLL_EVENTS_ _CC_MAX_CHANGE_EVENTS_
@@ -118,7 +115,7 @@ _CC_API_PRIVATE(_cc_socket_t) _epoll_event_accept(_cc_async_event_t *async, _cc_
 }
 
 /**/
-_CC_API_PRIVATE(void) _reset(_cc_async_event_t *async, _cc_event_t *e) {
+_CC_API_PRIVATE(void) _updated(_cc_async_event_t *async, _cc_event_t *e) {
     uint16_t m = _CC_EVENT_IS_SOCKET(e->filter), u;
     if (_CC_ISSET_BIT(_CC_EVENT_CLOSED_, e->flags) && _CC_ISSET_BIT(_CC_EVENT_WRITABLE_, e->flags) == 0) {
         if (m) {
@@ -157,7 +154,7 @@ _CC_API_PRIVATE(bool_t) _epoll_event_wait(_cc_async_event_t *async, uint32_t tim
     //bzero(&actives, sizeof(struct epoll_event) * _CC_EPOLL_EVENTS_);
 
     /**/
-    _reset_event_pending(async, _reset);
+    _reset_event_pending(async, _updated);
 
     if (async->diff > 0) {
         timeout = (async->diff >= timeout) ? 0 : (timeout - async->diff);

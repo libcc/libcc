@@ -1,6 +1,4 @@
 #include "../../event/event.c.h"
-#include <libcc/alloc.h>
-#include <libcc/logger.h>
 #include <sys/event.h>
 
 #define _CC_KQUEUE_EVENTS_ _CC_MAX_CHANGE_EVENTS_
@@ -95,7 +93,7 @@ _CC_API_PRIVATE(_cc_socket_t) _kqueue_event_accept(_cc_async_event_t *async, _cc
 }
 
 /**/
-_CC_API_PRIVATE(void) _reset(_cc_async_event_t *async, _cc_event_t *e) {
+_CC_API_PRIVATE(void) __updated(_cc_async_event_t *async, _cc_event_t *e) {
     uint16_t m = _CC_EVENT_IS_SOCKET(e->filter);
     if (_CC_ISSET_BIT(_CC_EVENT_CLOSED_, e->flags) && _CC_ISSET_BIT(_CC_EVENT_WRITABLE_, e->flags) == 0) {
         if (m) {
@@ -133,7 +131,7 @@ _CC_API_PRIVATE(bool_t) _kqueue_event_wait(_cc_async_event_t *async, uint32_t ti
 
     //bzero(&actives, sizeof(struct kevent) * _CC_KQUEUE_EVENTS_);
     /**/
-    _reset_event_pending(async, _reset);
+    _reset_event_pending(async, __updated);
 
     if (async->diff > 0) {
         timeout = (async->diff >= timeout) ? 0 : (timeout - async->diff);

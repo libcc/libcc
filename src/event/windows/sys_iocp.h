@@ -2,8 +2,8 @@
 #define _C_CC_WINDOWS_IOCP_H_INCLUDED_
 
 #include <libcc/socket.h>
-#include <libcc/os/windows.h>
-#include "../../event/event.c.h"
+#include <libcc/thread.h>
+#include "../event.c.h"
 
 /* Set up for C function definitions, even when using C++ */
 #ifdef __cplusplus

@@ -466,7 +466,7 @@ _CC_API_HIDDEN(void) _reset_event_timeout(_cc_async_event_t *async, _cc_event_t 
 }
 
 /**/
-_CC_API_HIDDEN(void) _reset_event_pending(_cc_async_event_t *async, void (*_reset)(_cc_async_event_t *, _cc_event_t *)) {
+_CC_API_HIDDEN(void) _reset_event_pending(_cc_async_event_t *async, void (*_updated)(_cc_async_event_t *, _cc_event_t *)) {
     _cc_list_t *head;
     _cc_list_t *next;
     _cc_list_t *curr;
@@ -491,7 +491,7 @@ _CC_API_HIDDEN(void) _reset_event_pending(_cc_async_event_t *async, void (*_rese
     while (_cc_likely(next != head)) {
         curr = next;
         next = next->next;
-        _reset(async, _cc_upcast(curr, _cc_event_t, lnk));
+        _updated(async, _cc_upcast(curr, _cc_event_t, lnk));
     }
 }
 

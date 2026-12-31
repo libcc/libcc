@@ -109,7 +109,7 @@ _CC_API_HIDDEN(void) _update_event_timeout(_cc_async_event_t *async, uint32_t ti
 }
 
 /**/
-_CC_API_PRIVATE(void) _reset(_cc_async_event_t *async, _cc_event_t *e) {
+_CC_API_PRIVATE(void) _updated(_cc_async_event_t *async, _cc_event_t *e) {
     if (_CC_ISSET_BIT(_CC_EVENT_CLOSED_, e->flags) == 0 && 
         _CC_ISSET_BIT(_CC_EVENT_TIMEOUT_, e->flags)) {
         e->expire = async->timer + e->timeout;
@@ -122,7 +122,7 @@ _CC_API_PRIVATE(void) _reset(_cc_async_event_t *async, _cc_event_t *e) {
 /**/
 _CC_API_PRIVATE(bool_t) _delegate_timeout_wait(_cc_async_event_t *async, uint32_t timeout) {
     /**/
-    _reset_event_pending(async, _reset);
+    _reset_event_pending(async, _updated);
     if (async->diff > 0) {
         timeout = (async->diff >= timeout) ? 0 : (timeout - async->diff);
     }

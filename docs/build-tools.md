@@ -39,6 +39,7 @@ brew install sqlite mysql-client openssl
 gcc --version
 make --version
 git --version
+cmake --version
 ```
 
 ### Linux 安装（Ubuntu/Debian）
@@ -55,6 +56,7 @@ sudo apt install -y libsqlite3-dev libmysqlclient-dev libssl-dev
 # 验证安装
 gcc --version
 make --version
+cmake --version
 ```
 
 ### Linux 安装（CentOS/RHEL）
@@ -84,6 +86,7 @@ sudo pkg install -y sqlite3 mysql80-client openssl
 # 验证安装
 gcc --version
 make --version
+cmake --version
 ```
 
 ### Windows MSYS2 安装
@@ -165,7 +168,18 @@ make .a platform=linux debug=1 USE_LIB_MYSQL=1 USE_LIB_OPENSSL=1
 - `USE_LIB_OPENSSL=1` - 启用 OpenSSL 支持
 - `USE_LIB_SQLSERVER=1` - 启用 SQL Server 支持
 
-#### 2. 脚本构建
+#### 2. CMake 构建
+```bash
+cmake -S . -B build/cmake
+cmake --build build/cmake
+```
+
+默认生成静态库。通过 `-DBUILD_SHARED_LIBS=ON` 生成动态库；可用
+`-DUSE_LIB_SQLITE3=ON`、`-DUSE_LIB_MYSQL=ON`、`-DUSE_LIB_OPENSSL=ON`、
+`-DUSE_LIB_SQLSERVER=ON`、`-DUSE_LIB_URL_REQUEST=ON`、`-DUSE_LIB_SMTP=ON`
+或 `-DUSE_LIB_DNS=ON` 启用相应模块。
+
+#### 3. 脚本构建
 ```bash
 # 调试版本
 cd build && ./build.sh debug
@@ -174,17 +188,17 @@ cd build && ./build.sh debug
 cd build && ./build.sh release
 ```
 
-#### 3. Visual Studio 构建（Windows）
+#### 4. Visual Studio 构建（Windows）
 1. 打开 `proj.Win/libcc.vcxproj`
 2. 选择配置（Debug/Release）
 3. 构建解决方案
 
-#### 4. Xcode 构建（macOS/iOS）
+#### 5. Xcode 构建（macOS/iOS）
 1. 打开 `proj.OSX/cc.xcodeproj` 或 `proj.IOS/cc.xcodeproj`
 2. 选择目标和配置
 3. 构建
 
-#### 5. Android NDK 构建
+#### 6. Android NDK 构建
 ```bash
 cd proj.Android/JNI
 ndk-build NDK_DEBUG=1
@@ -200,12 +214,11 @@ ndk-build NDK_DEBUG=1
 
 ### 项目结构
 ```
-my_project/
+libcc/
 ├── src/
-│   ├── main.c
-│   └── other.c
+│   └── main.c
 ├── include/
-│   └── my_app.h
+│   └── libcc.h
 ├── build/
 │   └── Makefile
 └── README.md
@@ -276,10 +289,6 @@ make
 
 ### 自定义构建
 修改 `build/local-files.mk` 添加新源文件：
-```
-# Linux 平台源文件
-linux_src_files += src/my_module.c
-```
 
 ### 交叉编译
 ```bash

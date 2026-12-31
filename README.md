@@ -55,29 +55,87 @@ CALL(printf, "Hello World!\n");
 # 下载编译
 git clone https://github.com/libcc/libcc.git
 cd libcc
-
-#1、通过Makefile:编译 (Linux,freeBSD,macOS)
-make .so platform=linux debug=1
-#或者
-cd ./build
-./build.sh debug
-# Windows 下MSYS2环境 执行
-./build.cmd debug
-
-#2、通过Visual Studio编译 (Windows)
-proj.Win/libcc.vcxproj
-
-#3、通过Android JNI编译
-#打开 .bash_profile 配置 $NDK_ROOT = (Android NDK目录)
-cd proj.Android/JNI
-$NDK/ndk-build NDK_DEBUG=1
-#或者
-./build_NDK.sh
-
-#4、通过Xcode 编译(macOS,iOS)
-proj.OSX/cc.xcodeproj
-proj.IOS/cc.xcodeproj
 ```
+## 构建选项
+libcc 支持多种构建方式，根据需求选择：
+
+#### 1. Makefile 构建（推荐）
+```bash
+# 构建静态库
+make .a platform=linux debug=1
+
+# 构建动态库
+make .so platform=linux debug=1
+
+# 构建测试程序
+make .bin target=tests build=test_event.c
+
+# 自定义构建
+make .a platform=linux debug=1 USE_LIB_MYSQL=1 USE_LIB_OPENSSL=1
+```
+
+**平台参数**：
+- `platform=linux` - Linux 系统
+- `platform=freebsd` - FreeBSD 系统
+- `platform=osx` - macOS 系统
+- `platform=windows` - Windows 系统
+
+**编译选项**：
+- `debug=1` - 调试版本（默认）
+- `release=1` - 发布版本
+
+**功能模块**：
+- `USE_LIB_MYSQL=1` - 启用 MySQL 支持
+- `USE_LIB_SQLITE3=1` - 启用 SQLite 支持
+- `USE_LIB_OPENSSL=1` - 启用 OpenSSL 支持
+- `USE_LIB_SQLSERVER=1` - 启用 SQL Server 支持
+
+#### 2. CMake 构建
+```bash
+cmake -S . -B build/cmake
+cmake --build build/cmake
+```
+```bash
+# 通过Xcode 编译(macOS,iOS)
+cmake -S . -B build -G Xcode            # 生成 .xcodeproj
+cmake -S . -B build -G "Unix Makefiles" # 默认
+cmake -S . -B build -G Ninja            # 需 brew install ninja
+```
+默认生成静态库。通过 `-DBUILD_SHARED_LIBS=ON` 生成动态库；可用
+`-DUSE_LIB_SQLITE3=ON`、`-DUSE_LIB_MYSQL=ON`、`-DUSE_LIB_OPENSSL=ON`、
+`-DUSE_LIB_SQLSERVER=ON`、`-DUSE_LIB_URL_REQUEST=ON`、`-DUSE_LIB_SMTP=ON`
+或 `-DUSE_LIB_DNS=ON` 启用相应模块。
+
+#### 3. 脚本构建
+```bash
+# 调试版本
+cd build && ./build.sh debug
+
+# 发布版本
+cd build && ./build.sh release
+```
+
+#### 4. Visual Studio 构建（Windows）
+1. 打开 `proj.Win/libcc.vcxproj`
+2. 选择配置（Debug/Release）
+3. 构建解决方案
+
+#### 5. Xcode 构建（macOS/iOS）
+1. 打开 `proj.OSX/cc.xcodeproj` 或 `proj.IOS/cc.xcodeproj`
+2. 选择目标和配置
+3. 构建
+
+#### 6. Android NDK 构建
+```bash
+cd proj.Android/JNI
+ndk-build NDK_DEBUG=1
+```
+
+### 构建输出
+构建完成后，库文件位于：
+- **静态库**：`lib/[arch]/[config]/libcc.a`
+- **动态库**：`bin/[arch]/[config]/libcc.so` (Linux/macOS) 或 `libcc.dll` (Windows)
+- **头文件**：`include/libcc.h` 及其子头文件
 
 ## ✨ HTTP Server
 [HTTP Server](https://libcc.cn/docs/libcc/tutorials/event-http.html) 基本的HTTP服务器教程将向您展示如何配置HTTP服务器，同时您将熟悉事件管理器和服务器API。

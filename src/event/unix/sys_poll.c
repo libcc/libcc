@@ -1,6 +1,4 @@
 #include "event.c.h"
-#include <libcc/alloc.h>
-#include <libcc/logger.h>
 #include <sys/poll.h>
 
 #define _CC_POLL_EVENTS_ 1024
@@ -101,7 +99,7 @@ _CC_API_PRIVATE(bool_t) _set_fd_event(_cc_event_t *e, struct pollfd *p) {
 }
 
 /**/
-_CC_API_PRIVATE(void) _reset(_cc_async_event_t *async, _cc_event_t *e) {
+_CC_API_PRIVATE(void) __updated(_cc_async_event_t *async, _cc_event_t *e) {
     if (_CC_ISSET_BIT(_CC_EVENT_CLOSED_, e->flags) && _CC_ISSET_BIT(_CC_EVENT_WRITABLE_, e->flags) == 0) {
         /*delete*/
         _event_cleanup(async, e);
@@ -126,7 +124,7 @@ _CC_API_PRIVATE(bool_t) _poll_event_wait(_cc_async_event_t *async, uint32_t time
     _cc_async_event_priv_t *priv = async->priv;
 
     /**/
-    _reset_event_pending(async, _reset);
+    _reset_event_pending(async, __updated);
 
     if (async->diff > 0) {
         timeout = (async->diff >= timeout) ? 0 : (timeout - async->diff);

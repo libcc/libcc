@@ -1,6 +1,6 @@
 #include "sys_iocp.h"
 
-static CHAR _wsa_buf[8] = {0};
+static CHAR _wsa_buf[2] = {0};
 
 /**/
 int _WSA_socket_accept(const _cc_event_t *e, _io_context_t *overlapped) {

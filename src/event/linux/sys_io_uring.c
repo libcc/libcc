@@ -1,7 +1,4 @@
-#include "../../event/event.c.h"
-#include <libcc/alloc.h>
-#include <libcc/logger.h>
-#include <libcc/timeout.h>
+#include "../event.c.h"
 #include <linux/io_uring.h>
 #include <poll.h>
 #include <signal.h>
@@ -222,7 +219,7 @@ _CC_API_PRIVATE(_cc_socket_t) _io_uring_event_accept(_cc_async_event_t *async, _
     return _cc_socket_accept(e->fd, sa, sa_len);
 }
 
-_CC_API_PRIVATE(void) _reset(_cc_async_event_t *async, _cc_event_t *e) {
+_CC_API_PRIVATE(void) _updated(_cc_async_event_t *async, _cc_event_t *e) {
     uint16_t armed = _CC_EVENT_IS_SOCKET(e->filter);
     uint16_t desired;
 
@@ -259,7 +256,7 @@ _CC_API_PRIVATE(bool_t) _io_uring_event_wait(_cc_async_event_t *async, uint32_t 
     unsigned head;
     unsigned tail;
 
-    _reset_event_pending(async, _reset);
+    _reset_event_pending(async, _updated);
     if (_io_uring_submit(priv) < 0) {
         goto IO_URING_END;
     }

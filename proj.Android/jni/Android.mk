@@ -51,27 +51,12 @@ LOCAL_SRC_FILES := \
     ../../src/rand.c \
     ../../src/ring.c \
     ../../src/logger.c \
+    ../../src/atomic.c \
+    ../../src/rwlock.c \
     ../../src/cpu.c \
     ../../src/file.c \
 	../../src/snowflake.c \
 	../../src/TOTP.c \
-    ../../src/malloc/alloc.c \
-    ../../src/thread/thread.c \
-    ../../src/atomic/atomic.c \
-    ../../src/event/event.c \
-    ../../src/event/loop.c \
-    ../../src/event/select.c \
-    ../../src/event/timeout.c \
-    ../../src/event/buffer.c \
-    ../../src/event/tcp.c \
-    ../../src/json/json.c \
-    ../../src/json/json.array.c \
-    ../../src/json/json.object.c \
-    ../../src/json/json.parser.c \
-    ../../src/ini/ini.c \
-    ../../src/ini/ini.parser.c\
-    ../../src/xml/xml.c \
-    ../../src/xml/xml.parser.c \
     ../../src/tick.c \
     ../../src/time.c \
     ../../src/inet.c \
@@ -79,22 +64,26 @@ LOCAL_SRC_FILES := \
     ../../src/power.c  \
     ../../src/misc.c \
     ../../src/gzip.c \
+    ../../src/malloc/alloc.c \
+    ../../src/event/event.c \
+    ../../src/event/loop.c \
+    ../../src/event/select.c \
+    ../../src/event/timeout.c \
+    ../../src/event/io_buffer.c \
+    ../../src/event/tcp.c \
+    ../../src/event/linux/sys_epoll.c \
     ../../src/http/v1/WS.header.c \
     ../../src/http/v1/header.c \
     ../../src/http/v1/request.parser.c \
     ../../src/http/v1/response.parser.c \
     ../../src/http/v1/request.c \
     ../../src/http/v1/request.response.c \
-    ../../src/smtp/libsmtp.c \
-    ../../src/smtp/connected.c \
-    ../../src/smtp/login.c \
-    ../../src/smtp/from_rcpt.c \
+    ../../src/thread/thread.c \
     ../../src/thread/pthread/sys_thread.c \
     ../../src/thread/pthread/sys_cond.c \
     ../../src/thread/pthread/sys_mutex.c \
     ../../src/thread/pthread/sys_sem.c \
     ../../src/os/os.c \
-    ../../src/os/linux/sys_epoll.c \
     ../../src/os/linux/sys_socket.c \
     ../../src/os/linux/sys_time.c \
     ../../src/os/unix/sys_loadso.c \
@@ -106,8 +95,24 @@ LOCAL_SRC_FILES := \
     ../../src/os/android/sys_power.c \
     ../../src/main.c
 
-LOCAL_EXPORT_LDLIBS := $(LOCAL_LDLIBS)
-include $(BUILD_STATIC_LIBRARY)
+#LOCAL_SRC_FILES += \
+    ../../src/json/json.c \
+    ../../src/json/json.array.c \
+    ../../src/json/json.object.c \
+    ../../src/json/json.parser.c \
+    ../../src/ini/ini.c \
+    ../../src/ini/ini.parser.c\
+    ../../src/xml/xml.c \
+    ../../src/xml/xml.parser.c \
 
-# LOCAL_LDLIBS := -ldl -llog -landroid -lz
-# include $(BUILD_SHARED_LIBRARY)
+#LOCAL_SRC_FILES += \
+    ../../src/smtp/libsmtp.c \
+    ../../src/smtp/connected.c \
+    ../../src/smtp/login.c \
+    ../../src/smtp/from_rcpt.c 
+
+LOCAL_EXPORT_LDLIBS := $(LOCAL_LDLIBS)
+#include $(BUILD_STATIC_LIBRARY)
+
+LOCAL_LDLIBS := -ldl -llog -landroid -lz
+include $(BUILD_SHARED_LIBRARY)
