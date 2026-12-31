@@ -78,7 +78,8 @@ _CC_API_PUBLIC(int) _cc_set_socket_reuseport(_cc_socket_t fd, int optval) {
 #ifdef SO_REUSEPORT
     res = setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, SETSOCKOPT_OPTVAL_TYPE & optval, (socklen_t)(sizeof(int)));
     if (res < 0 && optval) {
-        _cc_logger_error("SO_REUSEPORT failed: %s(%d)", _cc_last_error(res), res);
+        int err = _cc_last_errno();
+        _cc_logger_error("SO_REUSEPORT failed: %s(%d)", _cc_last_error(err), err);
     }
 #endif
     return res;
@@ -137,7 +138,7 @@ _CC_API_PUBLIC(int) _cc_set_socket_timeout(_cc_socket_t fd, long ms) {
     struct timeval tv;
 
     tv.tv_sec = (ms / 1000);
-    tv.tv_usec = (ms % 1000) * 1000 * 1000;
+    tv.tv_usec = (ms % 1000) * 1000;
 
     if (_cc_setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv)) == -1) {
         err = _cc_last_errno();
@@ -155,12 +156,7 @@ _CC_API_PUBLIC(int) _cc_set_socket_timeout(_cc_socket_t fd, long ms) {
 
 /**/
 _CC_API_PUBLIC(int32_t) _cc_send(_cc_socket_t fd, const byte_t* buf, int32_t length) {
-    int32_t result;
-#ifdef __CC_WINDOWS__
-    result = send(fd, (char *)buf, length, 0);
-#else
-    result = (int32_t)write(fd, (char *)buf, length);
-#endif
+    int32_t result = send(fd, (char *)buf, length, 0);
     if (result <= 0) {
         int err = _cc_last_errno();
         if ((result == 0 && err == 0) || would_block(err)) {
