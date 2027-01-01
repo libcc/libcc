@@ -139,7 +139,7 @@ _CC_API_PUBLIC(size_t) _cc_hex2bytes(const tchar_t *src, size_t src_len, byte_t 
         return 0;
     }
 
-    while (i < src_len && k <= dst_capacity) {
+    while (i + 1 < src_len && k < dst_capacity) {
         ch = _cc_char2hex(src[i]);
         ch <<= 4;
         ch += _cc_char2hex(src[i + 1]);
