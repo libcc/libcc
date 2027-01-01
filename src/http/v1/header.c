@@ -110,13 +110,22 @@ _CC_API_PUBLIC(int) _cc_http_header_parser(_cc_http_header_fn_t fn, pvoid_t *arg
 #endif
     int result = _CC_HTTP_STATE_HEADER_;
     while (true) {
-        n = memchr(start, '\n', *length - (start - bytes));
+        int32_t remain = *length - (start - bytes);
+        if (remain <= 0) {
+            break;
+        }
+        
+        n = memchr(start, '\n', remain);
         if (n == NULL) {
+            if (remain > 4096) {
+                _cc_logger_error("size of header is too bigger");
+                return _CC_HTTP_ERROR_TOOLARGE_;
+            }
             break;
         }
 
         if (*(n - 1) == '\r') {
-            if ((size_t)(n - start) > 4096) {
+            if ((int32_t)(n - start) > 4096) {
                 _cc_logger_error("size of header is too bigger");
                 return _CC_HTTP_ERROR_TOOLARGE_;
             }
