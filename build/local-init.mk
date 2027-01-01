@@ -52,13 +52,13 @@ ifeq ($(PLATFORM), ios)
 	SDK_PATH := $(shell xcrun --sdk iphoneos --show-sdk-path)
 	CC		= xcrun -sdk iphoneos clang
 	CPP		= xcrun -sdk iphoneos clang
-	CFLAGS  += -mios-version-min=$(MIN_VERSION) -isysroot $(SDK_PATH) -fmessage-length=0
-	LDFLAGS += -mios-version-min=$(MIN_VERSION) -isysroot $(SDK_PATH) -Bsymbolic-functions -framework Foundation -framework UIKit
+	CFLAGS  += -mios-version-min=$(MIN_VERSION) -isysroot $(SDK_PATH) -arch $(ARCH) -fmessage-length=0 -D_DARWIN_C_SOURCE
+	LDFLAGS += -mios-version-min=$(MIN_VERSION) -isysroot $(SDK_PATH) -arch $(ARCH) -Bsymbolic-functions -framework Foundation -framework UIKit
 	LDFLAGS += -Wl,-rpath,@executable_path/Frameworks
 else ifeq ($(PLATFORM), osx)
 	CC		= clang
-	CFLAGS  += -mmacosx-version-min=$(MIN_VERSION)
-	LDFLAGS += -mmacosx-version-min=$(MIN_VERSION) -Bsymbolic-functions -framework Foundation -framework CoreLocation -framework Cocoa
+	CFLAGS  += -mmacosx-version-min=$(MIN_VERSION) -arch $(ARCH) -D_DARWIN_C_SOURCE
+	LDFLAGS += -mmacosx-version-min=$(MIN_VERSION) -arch $(ARCH) -Bsymbolic-functions -framework Foundation -framework CoreLocation -framework Cocoa
 	LDFLAGS += -Wl,-rpath,@executable_path/Frameworks
 else ifeq ($(PLATFORM), linux)
 	LDFLAGS += -Wl,--rpath=./
@@ -69,9 +69,6 @@ else ifeq ($(PLATFORM), freebsd)
 else ifeq ($(PLATFORM), windows)
 
 endif
-
-CFLAGS  += -arch $(ARCH) -D_DARWIN_C_SOURCE
-LDFLAGS += -arch $(ARCH)
 
 ifeq ($(CC), gcc)
 	CFLAGS  += -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
