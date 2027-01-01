@@ -205,10 +205,6 @@
         #define _GNU_SOURCE
     #endif
 
-    #if defined(__CC_MACOSX__) && !defined(_DARWIN_C_SOURCE)
-        #define _DARWIN_C_SOURCE
-    #endif
-
     #ifndef _POSIX_C_SOURCE
         #define _POSIX_C_SOURCE 200112L
     #endif
