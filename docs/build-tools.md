@@ -39,7 +39,6 @@ brew install sqlite mysql-client openssl
 gcc --version
 make --version
 git --version
-cmake --version
 ```
 
 ### Linux 安装（Ubuntu/Debian）
@@ -165,6 +164,7 @@ make .a platform=linux debug=1 USE_LIB_MYSQL=1 USE_LIB_OPENSSL=1
 - `USE_LIB_SQLITE3=1` - 启用 SQLite 支持
 - `USE_LIB_OPENSSL=1` - 启用 OpenSSL 支持
 - `USE_LIB_SQLSERVER=1` - 启用 SQL Server 支持
+- `USE_LIB_HTTP=1` - 启用 HTTP 支持
 
 #### 2. 脚本构建
 ```bash
